@@ -1,0 +1,118 @@
+{
+  "generated_at": "2026-12-04T16:45:55",
+  "config": {
+    "preset": "t4",
+    "cap_4gb": false,
+    "voxel_size": 0.05,
+    "max_blocks": 2000,
+    "chunk_size": 1000,
+    "atlas_hw": 2048,
+    "face_budget": 200000,
+    "stream_preset": "S4"
+  },
+  "dataset": "/content/sample.mp4",
+  "metric_schema": [
+    "ate",
+    "rpe_trans",
+    "rpe_rot",
+    "chamfer",
+    "acc",
+    "comp",
+    "f1",
+    "nc",
+    "absrel",
+    "delta1",
+    "auc3",
+    "auc30",
+    "ir",
+    "psnr",
+    "ssim",
+    "lpips",
+    "fps",
+    "peak_gb",
+    "n_faces",
+    "solve_ms",
+    "watertight",
+    "seam_grad"
+  ],
+  "methods": {
+    "M4": {
+      "method": "M4",
+      "held": "{'psnr': 17.753828773440276, 'ssim': 0.40299158634228277, 'lpips': 0.540870358546575}"
+    },
+    "M1": {
+      "method": "M1",
+      "held": "{'psnr': 5.65877896355495, 'ssim': 0.3412650372886503, 'lpips': 0.8724649250507355}",
+      "fps": 192.72948894020647,
+      "peak_gb": 7.23074197769165,
+      "budget_ok": false,
+      "backend": "cpu-tsdf"
+    },
+    "M3": {
+      "error": "name 'torch' is not defined"
+    },
+    "M2": {
+      "method": "M2",
+      "held": "{'psnr': 18.254084358497803, 'ssim': 0.4188685561595573, 'lpips': 0.5400132536888123}",
+      "offline": true
+    }
+  },
+  "summary": [
+    {
+      "method": "M1",
+      "fps": 192.72948894020647,
+      "peak_gb": 7.23074197769165,
+      "n_faces": 0.0,
+      "solve_ms": NaN,
+      "watertight": NaN,
+      "offline": NaN,
+      "backend": "cpu-tsdf",
+      "error": NaN,
+      "psnr": NaN,
+      "ssim": NaN,
+      "lpips": NaN
+    },
+    {
+      "method": "M2",
+      "fps": NaN,
+      "peak_gb": NaN,
+      "n_faces": NaN,
+      "solve_ms": 14222.519014,
+      "watertight": NaN,
+      "offline": true,
+      "backend": NaN,
+      "error": NaN,
+      "psnr": 18.254084358497803,
+      "ssim": 0.4188685561595573,
+      "lpips": 0.5400132536888123
+    },
+    {
+      "method": "M3",
+      "fps": NaN,
+      "peak_gb": NaN,
+      "n_faces": NaN,
+      "solve_ms": NaN,
+      "watertight": NaN,
+      "offline": NaN,
+      "backend": NaN,
+      "error": "NameError: name 'torch' is not defined",
+      "psnr": NaN,
+      "ssim": NaN,
+      "lpips": NaN
+    },
+    {
+      "method": "M4",
+      "fps": NaN,
+      "peak_gb": NaN,
+      "n_faces": NaN,
+      "solve_ms": NaN,
+      "watertight": NaN,
+      "offline": NaN,
+      "backend": NaN,
+      "error": NaN,
+      "psnr": 17.753828773440276,
+      "ssim": 0.40299158634228277,
+      "lpips": 0.540870358546575
+    }
+  ]
+}

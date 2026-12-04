@@ -1,0 +1,5 @@
+method,fps,peak_gb,n_faces,solve_ms,watertight,offline,backend,error,psnr,ssim,lpips
+M1,192.72948894020647,7.23074197769165,0.0,,,,cpu-tsdf,,,,
+M2,,,,14222.519014,,True,,,18.254084358497803,0.4188685561595573,0.5400132536888123
+M3,,,,,,,,NameError: name 'torch' is not defined,,,
+M4,,,,,,,,,17.753828773440276,0.40299158634228277,0.540870358546575

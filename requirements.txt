@@ -1,0 +1,19 @@
+# V3RSEMG inference project (Kaggle T4 + local CPU/DirectML)
+torch>=2.5
+huggingface-hub
+safetensors
+numpy<2.0.0
+opencv-python
+pillow
+scipy
+onnxruntime
+imageio-ffmpeg
+open3d
+scikit-image
+lpips
+pyrender
+pandas
+point_cloud_utils
+# mesher backends (best-effort; CUDA build needed on T4)
+# vksr
+# nksr

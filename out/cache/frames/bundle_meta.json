@@ -1,0 +1,19 @@
+{
+ "T": 12,
+ "H": 280,
+ "W": 504,
+ "ms_per_frame": 456.717848777771,
+ "stream_preset": "S4",
+ "depth": true,
+ "refreshed": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  true,
+  false,
+  false,
+  false
+ ]
+}
