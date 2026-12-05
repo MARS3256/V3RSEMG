@@ -1,0 +1,25 @@
+[{"stream_name":"stdout","time":1.078964777,"data":"[diag] cwd /kaggle/working\n"}
+,{"stream_name":"stdout","time":1.079044986,"data":"[diag] /kaggle/input dirs= ['datasets'] files= []\n"}
+,{"stream_name":"stdout","time":1.079178674,"data":"[diag] /kaggle/input/datasets dirs= ['marsvxi3'] files= []\n"}
+,{"stream_name":"stdout","time":1.079226045,"data":"[diag] /kaggle/input/datasets/marsvxi3 dirs= ['v3rsemg-src'] files= []\n"}
+,{"stream_name":"stdout","time":1.214916567,"data":"[diag] /kaggle/input/datasets/marsvxi3/v3rsemg-src dirs= ['v3rsemg'] files= ['kernel-metadata-compare.json', 'kernel-metadata-tsdf.json', 'pending.txt', 'run_compare.py', 'run_kaggle.py', 'run_kaggle_tsdf.py', 'run_local.py', 'run_texture.py']\n"}
+,{"stream_name":"stdout","time":1.397529546,"data":"[diag] pkg = /kaggle/input/datasets/marsvxi3/v3rsemg-src\n"}
+,{"stream_name":"stdout","time":1.398034085,"data":"[bootstrap] pip install open3d\n"}
+,{"stream_name":"stdout","time":20.644497565,"data":"[bootstrap] pip install lpips\n"}
+,{"stream_name":"stdout","time":22.678787807,"data":"[bootstrap] pip install solv3r (ignore py-version pin)\n"}
+,{"stream_name":"stdout","time":45.449851165,"data":"[tsdf] voxel=0.1 depth_trunc=200.0\n"}
+,{"stream_name":"stdout","time":45.450010972,"data":"[tsdf] frames=/kaggle/input/datasets/marsvxi3/v3rsemg-src/sample.mp4\n"}
+,{"stream_name":"stdout","time":50.891649416999996,"data":"[tsdf] even-sampled 48 frames\n"}
+,{"stream_name":"stderr","time":51.878194358,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":108.17853912,"data":"[tsdf] full-res frames=48\n"}
+,{"stream_name":"stdout","time":109.133409807,"data":"[tsdf] integrate use_c2w=True -\u003e 707 faces\n"}
+,{"stream_name":"stdout","time":109.270778024,"data":"[tsdf] integrate use_c2w=False -\u003e 615 faces\n"}
+,{"stream_name":"stdout","time":110.634767106,"data":"[tsdf] done faces=707 watertight=False unassigned=522 mean_inc=0.162\n"}
+,{"stream_name":"stdout","time":110.634793023,"data":"[tsdf] -\u003e /kaggle/working/out/tsdf/mesh.glb\n"}
+,{"stream_name":"stderr","time":116.910753136,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":116.910785812,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":117.173676452,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":117.17370169,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":117.951772994,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":118.975755553,"data":"[NbConvertApp] Writing 305217 bytes to __results__.html\n"}
+]

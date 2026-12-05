@@ -47,9 +47,18 @@ def eval_depth(result, gt):
 
 
 def evaluate(result, gt, tau=0.05):
-    """Run every applicable metric for this result/gt pair; skip N/A with a note."""
+    """Run every applicable metric for this result/gt pair; skip N/A with a note.
+
+    If the frontend fell back to GT depth/poses (Solv3R OOM/failed), pose & depth
+    metrics are meaningless (they would be ~0) -> skipped and flagged, never reported.
+    """
     out = {}
+    if result.get("fallback"):
+        out["solv3r_fallback"] = True
     for fn, key in ((eval_pointcloud, "points_gt"), (eval_pose, "c2w_gt"), (eval_depth, "depth_gt")):
+        if result.get("fallback") and fn in (eval_pose, eval_depth):
+            out[f"{fn.__name__}_skipped"] = "solv3r fallback (GT used)"
+            continue
         try:
             out.update(fn(result, gt, tau=tau) if fn is eval_pointcloud else fn(result, gt))
         except Exception as e:

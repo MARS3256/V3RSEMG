@@ -1,0 +1,16 @@
+{
+ "scene_id": "tsdf",
+ "emitter": "v3rsemg",
+ "method": "TSDF",
+ "face_budget": 200000,
+ "voxel_size": 0.05,
+ "preset": "t4",
+ "cap_4gb": false,
+ "generated_at": "2026-12-05T12:57:52",
+ "live": false,
+ "texture_projection": "fullres_tsdf",
+ "n_faces": 707,
+ "n_views": 48,
+ "unassigned": 522,
+ "mean_incidence": 0.16227088793465463
+}

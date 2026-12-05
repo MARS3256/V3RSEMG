@@ -28,7 +28,7 @@ def push():
     d = tempfile.mkdtemp()
     shutil.copy(os.path.join(SRC, "kernel-metadata-compare.json"), os.path.join(d, "kernel-metadata.json"))
     shutil.copy(os.path.join(SRC, "run_compare.py"), os.path.join(d, "run_compare.py"))
-    _k("kernels", "push", "-p", d, "-t", "3600")
+    _k("kernels", "push", "-p", d, "-t", "3600", "--accelerator", "NvidiaTeslaT4")
 
 
 def status():

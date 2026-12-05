@@ -57,6 +57,12 @@ class Config:
     out_dir: str = "out"
     cache_root: str = "cache"
 
+    # ---- ablation / sweep knobs (comparison runner) ----
+    use_d1: bool = True   # Δ1 confidence weighting
+    use_d2: bool = True   # Δ2 learned prior-mean denoise
+    sweep_sigma: float = 0.0   # relative noise σ applied to points before meshing
+    sweep_keep: float = 1.0    # fraction of points kept (subsample)
+
     # ---- comparison models (wired, not run in this pass) ----
     run_comparison: bool = False
 

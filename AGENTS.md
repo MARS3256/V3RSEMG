@@ -1,0 +1,1 @@
+Always search internet if something is broken. No guesswork. Pull the latest updated docs all the time.

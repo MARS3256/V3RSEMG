@@ -82,6 +82,8 @@ def _load_7scenes_dir(sdir: str, scene: str, max_frames: int):
         if not os.path.isdir(seq):
             continue
         for p in sorted(glob.glob(os.path.join(seq, "*.color.png")))[:max_frames]:
+            if len(frames) >= max_frames:   # cap TOTAL frames (not per-sequence)
+                break
             fid = len(frames)
             color = _read_png(p)
             depth = np.asarray(Image.open(p.replace(".color.png", ".depth.png"))).astype(np.float32) / 1000.0
@@ -89,9 +91,29 @@ def _load_7scenes_dir(sdir: str, scene: str, max_frames: int):
             c2w = np.loadtxt(p.replace(".color.png", ".pose.txt")).reshape(4, 4)
             frames.append(dict(fid=fid, color=color, depth=depth, c2w=c2w, K=SEVEN_K.copy()))
             gt_c2w.append(c2w)
+        if len(frames) >= max_frames:
+            break
     gt = dict(c2w_gt=np.stack(gt_c2w), depth_gt=np.stack([f["depth"] for f in frames]),
-              points_gt=None, mesh_gt=None, name=f"7scenes-{scene}")
+              points_gt=_gt_points(frames, stride=4), mesh_gt=None, name=f"7scenes-{scene}")
     return frames, gt
+
+
+def _gt_points(frames, stride: int = 4):
+    """Unproject GT depth+poses -> world point cloud (for Chamfer/NC/F1)."""
+    chunks = []
+    for f in frames:
+        d, K, E = f["depth"], f["K"], f["c2w"]
+        H, W = d.shape
+        ys, xs = np.mgrid[stride // 2:H:stride, stride // 2:W:stride]
+        z = d[ys, xs]
+        ok = np.isfinite(z) & (z > 0)
+        if not ok.any():
+            continue
+        x = (xs[ok] + 0.5 - K[0, 2]) / K[0, 0] * z[ok]
+        y = (ys[ok] + 0.5 - K[1, 2]) / K[1, 1] * z[ok]
+        pc = np.stack([x, y, z[ok]], -1)
+        chunks.append(pc @ E[:3, :3].T + E[:3, 3])
+    return np.concatenate(chunks) if chunks else None
 
 
 # ------------------------------------------------------------------ DTU

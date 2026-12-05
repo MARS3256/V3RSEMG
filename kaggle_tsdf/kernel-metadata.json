@@ -1,0 +1,11 @@
+{
+  "id": "marsvxi3/v3rsemg-tsdf",
+  "title": "V3RSEMG TSDF",
+  "code_file": "run_kaggle_tsdf.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["marsvxi3/v3rsemg-src"]
+}

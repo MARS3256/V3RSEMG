@@ -1,0 +1,16 @@
+{
+ "scene_id": "M4_fullres",
+ "emitter": "v3rsemg",
+ "method": "fullres",
+ "face_budget": 200000,
+ "voxel_size": 0.05,
+ "preset": "t4",
+ "cap_4gb": false,
+ "generated_at": "2026-12-05T10:32:21",
+ "live": false,
+ "texture_projection": "fullres",
+ "n_faces": 246812,
+ "n_views": 48,
+ "unassigned": 40283,
+ "mean_incidence": 0.4500769236865889
+}

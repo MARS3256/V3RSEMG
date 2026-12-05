@@ -18,7 +18,18 @@ from scipy.spatial.transform import Rotation
 
 # ---------------------------------------------------------------------- pose
 def umeyama(src: np.ndarray, dst: np.ndarray):
-    """Sim(3) (s, R, t) minimising |s R src + t - dst|^2 over points (N, 3)."""
+    """Sim(3) (s, R, t) minimising |s R src + t - dst|^2 over points (N, 3).
+
+    If src/dst differ in length, the larger set is subsampled (deterministic) to
+    match, so Chamfer/NC can align a 200K mesh sample against a denser GT cloud.
+    """
+    src = np.asarray(src, np.float64)
+    dst = np.asarray(dst, np.float64)
+    if len(src) != len(dst):
+        m = min(len(src), len(dst))
+        rs = np.random.default_rng(0).choice(len(src), m, replace=False)
+        rd = np.random.default_rng(1).choice(len(dst), m, replace=False)
+        src, dst = src[rs], dst[rd]
     mu_s, mu_d = src.mean(0), dst.mean(0)
     xs, xd = src - mu_s, dst - mu_d
     U, D, Vt = np.linalg.svd(xd.T @ xs / len(src))

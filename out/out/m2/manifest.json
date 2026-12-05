@@ -6,12 +6,12 @@
  "voxel_size": 0.05,
  "preset": "t4",
  "cap_4gb": false,
- "generated_at": "2026-12-04T16:45:54",
+ "generated_at": "2026-12-05T04:25:19",
  "live": false,
  "heldout": {
-  "psnr": 18.254084358497803,
-  "ssim": 0.4188685561595573,
-  "lpips": 0.5400132536888123
+  "psnr": 13.354289679077398,
+  "ssim": 0.25518581865860884,
+  "lpips": 0.7818891008694967
  },
  "offline": true
 }

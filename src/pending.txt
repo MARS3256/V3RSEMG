@@ -1,1 +1,3 @@
-ours:7scenes:chess
+vggt:7scenes:chess:504:8
+pi3:7scenes:chess:504:8
+da3:7scenes:chess:504:8

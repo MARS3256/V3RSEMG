@@ -1,0 +1,16 @@
+{
+ "scene_id": "ours",
+ "emitter": "v3rsemg",
+ "method": "M4",
+ "face_budget": 200000,
+ "voxel_size": 0.05,
+ "preset": "t4",
+ "cap_4gb": false,
+ "generated_at": "2026-12-05T04:26:32",
+ "live": true,
+ "heldout": {
+  "psnr": NaN,
+  "ssim": NaN,
+  "lpips": NaN
+ }
+}

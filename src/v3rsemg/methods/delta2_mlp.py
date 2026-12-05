@@ -39,7 +39,8 @@ def knn_features(P: np.ndarray, k: int = 16) -> np.ndarray:
     return feat.astype(np.float32)
 
 
-def train(points_list, epochs: int = 200, k: int = 16, device: str = "cuda", seed: int = 0) -> PriorMeanMLP:
+def train(points_list, epochs: int = 200, k: int = 16, device: str = "cuda", seed: int = 0,
+          cap: int = 100_000) -> PriorMeanMLP:
     """Train on synthetic noisy->clean pairs (denoise objective)."""
     torch.manual_seed(seed)
     np.random.seed(seed)
@@ -48,6 +49,8 @@ def train(points_list, epochs: int = 200, k: int = 16, device: str = "cuda", see
     for ep in range(epochs):
         for P in points_list:
             P = np.asarray(P, np.float64)
+            if len(P) > cap:  # bound memory: train on a fixed-size subsample
+                P = P[np.random.default_rng(ep).choice(len(P), cap, replace=False)]
             if len(P) < 8:
                 continue
             clean = P
@@ -66,11 +69,17 @@ def train(points_list, epochs: int = 200, k: int = 16, device: str = "cuda", see
 
 @torch.no_grad()
 def apply(model: PriorMeanMLP, P: np.ndarray, conf: np.ndarray | None = None,
-          k: int = 16, device: str = "cuda", scale: float = 1.0):
-    """-> (P_offset (N,3), conf_out (N,))."""
+          k: int = 16, device: str = "cuda", scale: float = 1.0, chunk: int = 50_000):
+    """-> (P_offset (N,3), conf_out (N,)). Chunked to bound memory on large clouds."""
     P = np.asarray(P, np.float64)
-    F = torch.from_numpy(knn_features(P, k)).to(device)
-    out = model(F).mean(1)
-    off = out[:, :3].cpu().numpy() * scale
-    c = torch.sigmoid(out[:, 3]).cpu().numpy() if out.shape[1] > 3 else np.ones(len(P))
+    offs, confs = [], []
+    for s in range(0, len(P), chunk):
+        Pc = P[s:s + chunk]
+        F = torch.from_numpy(knn_features(Pc, k)).to(device)
+        out = model(F).mean(1)
+        offs.append(out[:, :3].cpu().numpy() * scale)
+        confs.append(torch.sigmoid(out[:, 3]).cpu().numpy() if out.shape[1] > 3
+                     else np.ones(len(Pc)))
+    off = np.concatenate(offs) if offs else np.zeros((0, 3))
+    c = np.concatenate(confs) if confs else np.zeros((0,))
     return (P + off).astype(np.float32), c.astype(np.float32)

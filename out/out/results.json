@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T16:45:55",
+  "generated_at": "2026-12-05T04:25:32",
   "config": {
     "preset": "t4",
     "cap_4gb": false,
@@ -10,7 +10,7 @@
     "face_budget": 200000,
     "stream_preset": "S4"
   },
-  "dataset": "/content/sample.mp4",
+  "dataset": "/kaggle/input/datasets/marsvxi3/v3rsemg-src/sample.mp4",
   "metric_schema": [
     "ate",
     "rpe_trans",
@@ -38,81 +38,58 @@
   "methods": {
     "M4": {
       "method": "M4",
-      "held": "{'psnr': 17.753828773440276, 'ssim': 0.40299158634228277, 'lpips': 0.540870358546575}"
-    },
-    "M1": {
-      "method": "M1",
-      "held": "{'psnr': 5.65877896355495, 'ssim': 0.3412650372886503, 'lpips': 0.8724649250507355}",
-      "fps": 192.72948894020647,
-      "peak_gb": 7.23074197769165,
-      "budget_ok": false,
-      "backend": "cpu-tsdf"
+      "held": "{'psnr': 13.329938805861405, 'ssim': 0.28259493860789514, 'lpips': 0.7548869252204895}"
     },
     "M3": {
-      "error": "name 'torch' is not defined"
+      "method": "M3",
+      "held": "{'psnr': 12.861571149567661, 'ssim': 0.26337763883028326, 'lpips': 0.758099357287089}",
+      "peak_gb": 0.03727149963378906
     },
     "M2": {
       "method": "M2",
-      "held": "{'psnr': 18.254084358497803, 'ssim': 0.4188685561595573, 'lpips': 0.5400132536888123}",
+      "held": "{'psnr': 13.354289679077398, 'ssim': 0.25518581865860884, 'lpips': 0.7818891008694967}",
       "offline": true
     }
   },
   "summary": [
     {
-      "method": "M1",
-      "fps": 192.72948894020647,
-      "peak_gb": 7.23074197769165,
-      "n_faces": 0.0,
-      "solve_ms": NaN,
-      "watertight": NaN,
-      "offline": NaN,
-      "backend": "cpu-tsdf",
-      "error": NaN,
-      "psnr": NaN,
-      "ssim": NaN,
-      "lpips": NaN
-    },
-    {
       "method": "M2",
+      "psnr": 13.354289679077398,
+      "ssim": 0.25518581865860884,
+      "lpips": 0.7818891008694967,
       "fps": NaN,
       "peak_gb": NaN,
       "n_faces": NaN,
-      "solve_ms": 14222.519014,
+      "solve_ms": 4411.920243000054,
       "watertight": NaN,
       "offline": true,
-      "backend": NaN,
-      "error": NaN,
-      "psnr": 18.254084358497803,
-      "ssim": 0.4188685561595573,
-      "lpips": 0.5400132536888123
+      "backend": NaN
     },
     {
       "method": "M3",
-      "fps": NaN,
-      "peak_gb": NaN,
-      "n_faces": NaN,
-      "solve_ms": NaN,
-      "watertight": NaN,
-      "offline": NaN,
-      "backend": NaN,
-      "error": "NameError: name 'torch' is not defined",
       "psnr": NaN,
       "ssim": NaN,
-      "lpips": NaN
+      "lpips": NaN,
+      "fps": NaN,
+      "peak_gb": 0.03727149963378906,
+      "n_faces": NaN,
+      "solve_ms": 10828.909943999974,
+      "watertight": NaN,
+      "offline": NaN,
+      "backend": NaN
     },
     {
       "method": "M4",
+      "psnr": 13.329938805861405,
+      "ssim": 0.28259493860789514,
+      "lpips": 0.7548869252204895,
       "fps": NaN,
       "peak_gb": NaN,
       "n_faces": NaN,
       "solve_ms": NaN,
       "watertight": NaN,
       "offline": NaN,
-      "backend": NaN,
-      "error": NaN,
-      "psnr": 17.753828773440276,
-      "ssim": 0.40299158634228277,
-      "lpips": 0.540870358546575
+      "backend": NaN
     }
   ]
 }

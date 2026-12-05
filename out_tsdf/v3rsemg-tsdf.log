@@ -1,0 +1,22 @@
+[{"stream_name":"stdout","time":1.165765319,"data":"[diag] cwd /kaggle/working\n"}
+,{"stream_name":"stdout","time":1.166537172,"data":"[diag] /kaggle/input dirs= ['datasets'] files= []\n"}
+,{"stream_name":"stdout","time":1.166556022,"data":"[diag] /kaggle/input/datasets dirs= ['marsvxi3'] files= []\n"}
+,{"stream_name":"stdout","time":1.166561627,"data":"[diag] /kaggle/input/datasets/marsvxi3 dirs= ['v3rsemg-src'] files= []\n"}
+,{"stream_name":"stdout","time":1.356173085,"data":"[diag] /kaggle/input/datasets/marsvxi3/v3rsemg-src dirs= ['v3rsemg'] files= ['kernel-metadata-compare.json', 'kernel-metadata-tsdf.json', 'pending.txt', 'run_compare.py', 'run_kaggle.py', 'run_kaggle_tsdf.py', 'run_local.py', 'run_texture.py']\n"}
+,{"stream_name":"stdout","time":1.398932816,"data":"[diag] pkg = /kaggle/input/datasets/marsvxi3/v3rsemg-src\n"}
+,{"stream_name":"stdout","time":1.399652673,"data":"[bootstrap] pip install open3d\n"}
+,{"stream_name":"stdout","time":18.243547103,"data":"[bootstrap] pip install lpips\n"}
+,{"stream_name":"stdout","time":20.176321183,"data":"[bootstrap] pip install solv3r (ignore py-version pin)\n"}
+,{"stream_name":"stdout","time":37.37798631,"data":"[tsdf] frames=/kaggle/input/datasets/marsvxi3/v3rsemg-src/sample.mp4\n"}
+,{"stream_name":"stdout","time":42.908207826,"data":"[tsdf] even-sampled 48 frames\n"}
+,{"stream_name":"stderr","time":43.861882774,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":102.336922864,"data":"[tsdf] full-res frames=48\n"}
+,{"stream_name":"stdout","time":104.58074773,"data":"[tsdf] done faces=388 watertight=False unassigned=58 mean_inc=0.590\n"}
+,{"stream_name":"stdout","time":104.580790251,"data":"[tsdf] -\u003e /kaggle/working/out/tsdf/mesh.glb\n"}
+,{"stream_name":"stderr","time":111.507369787,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":111.507398686,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":111.786879295,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":111.786906383,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":112.563000835,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":113.655249226,"data":"[NbConvertApp] Writing 303773 bytes to __results__.html\n"}
+]

@@ -37,13 +37,36 @@ def run(frames, cfg, out_dir: str) -> dict:
     import skimage.measure as skm
 
     pts, cols = [], []
+    conf_tau = cfg.conf_tau if getattr(cfg, "use_d1", True) else 0.0
     for fr in frames:
-        P, C = _unproject(fr, stride=2, conf_tau=cfg.conf_tau)
+        P, C = _unproject(fr, stride=2, conf_tau=conf_tau)
         pts.append(P)
         cols.append(C)
         ledger("M4", fr["fid"], stage="P1_frontend", n_pts=len(P))
     P = np.concatenate(pts) if pts else np.zeros((0, 3))
     C = np.concatenate(cols) if cols else np.zeros((0, 3), np.uint8)
+
+    # Δ2 learned prior-mean denoise (offset accumulated points before voxelize)
+    if getattr(cfg, "use_d2", True) and len(P) >= 8:
+        try:
+            from . import delta2_mlp
+
+            model = delta2_mlp.train([P], epochs=10, device="cuda")
+            P, _ = delta2_mlp.apply(model, P, device="cuda")
+            ledger("M4", -1, stage="P1_frontend", delta2_used=True)
+        except Exception as e:
+            print(f"[M4] Δ2 skipped: {e}", flush=True)
+
+    # robustness sweep: relative noise + subsample keep
+    sig = float(getattr(cfg, "sweep_sigma", 0.0))
+    keep = float(getattr(cfg, "sweep_keep", 1.0))
+    if len(P) and (sig > 0 or keep < 1.0):
+        if keep < 1.0:
+            m = np.random.default_rng(0).random(len(P)) < keep
+            P, C = P[m], C[m]
+        if sig > 0:
+            scale = float(np.median(np.abs(P - np.median(P, 0)))) + 1e-9
+            P = P + np.random.default_rng(1).normal(0, sig * scale, P.shape)
 
     t0 = time.perf_counter()
     vox = cfg.voxel_size

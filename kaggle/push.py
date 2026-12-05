@@ -26,7 +26,7 @@ def _k(*args: str) -> None:
 
 def push() -> None:
     # Default GPU pool (enable_gpu in kernel-metadata.json); the T4x2 pool has been congested.
-    _k("kernels", "push", "-p", SRC, "-t", "3600")
+    _k("kernels", "push", "-p", SRC, "-t", "3600", "--accelerator", "NvidiaTeslaT4")
 
 
 def status() -> None:

@@ -1,6 +1,7 @@
 """Our method (M4 + Δ2) as a comparison adapter -> shared schema + mesh.
 
-Runs Solv3R on the frames, builds the bundle, denoises with Δ2, meshes with M4.
+Split into build_bundle (Solv3R once, cacheable) + run_ours_bundle (Δ1/Δ2 + M4),
+so the runner can run Solv3R ONCE and reuse the bundle across every ours cell.
 """
 from __future__ import annotations
 
@@ -10,11 +11,8 @@ import tempfile
 import numpy as np
 
 
-def run_ours(frames, cfg, device="cuda", out_dir="/kaggle/working/out/ours"):
-    from v3rsemg.methods import delta2_mlp, m4_voxel
-
-    # Primary: Solv3R predicted depth+cameras (real pipeline). Fallback: GT depth.
-    bundle = None
+def build_bundle(frames, cfg, device="cuda"):
+    """Run Solv3R on the frames -> (bundle, solv3r_ok). GT-depth fallback on failure."""
     try:
         from PIL import Image
 
@@ -36,19 +34,17 @@ def run_ours(frames, cfg, device="cuda", out_dir="/kaggle/working/out/ours"):
         bundle = [dict(fid=i, color=colors[i], depth=res.depth[i], extrinsic=res.c2w[i],
                        K=res.intrinsics[i], conf=res.depth_conf[i]) for i in range(res.c2w.shape[0])]
         print("[ours] Solv3R predicted depth", flush=True)
+        return bundle, True
     except Exception as e:
         print(f"[ours] Solv3R failed ({e}); GT-depth fallback", flush=True)
         bundle = [dict(fid=f["fid"], color=f["color"], depth=f["depth"], extrinsic=f["c2w"],
                        K=f["K"], conf=np.ones_like(f["depth"], np.float32)) for f in frames]
+        return bundle, False
 
-    # Δ2 denoise on accumulated points (optional, best-effort)
-    try:
-        P = np.concatenate([_unproj(b) for b in bundle]) if bundle else np.zeros((0, 3))
-        if len(P) >= 8:
-            model = delta2_mlp.train([P], epochs=10, device=device)
-            # (offset applied inside M3; M4 uses raw points - Δ2 kept as trained artifact)
-    except Exception:
-        pass
+
+def run_ours_bundle(bundle, cfg, out_dir="/kaggle/working/out/ours"):
+    """Δ1 (confidence) + Δ2 (learned prior) + sweep + M4 mesher on a precomputed bundle."""
+    from v3rsemg.methods import m4_voxel
 
     r = m4_voxel.run(bundle, cfg, out_dir)
     mesh = r["mesh"]
@@ -60,13 +56,9 @@ def run_ours(frames, cfg, device="cuda", out_dir="/kaggle/working/out/ours"):
                 c2w=c2w, K=K, depth=depth, mesh=mesh)
 
 
-def _unproj(b):
-    d, K, E = b["depth"], b["K"], b["extrinsic"]
-    H, W = d.shape
-    ys, xs = np.mgrid[0:H:4, 0:W:4]
-    z = d[ys, xs]
-    ok = np.isfinite(z) & (z > 0)
-    x = (xs[ok] + 0.5 - K[0, 2]) / K[0, 0] * z[ok]
-    y = (ys[ok] + 0.5 - K[1, 2]) / K[1, 1] * z[ok]
-    pc = np.stack([x, y, z[ok]], -1)
-    return pc @ E[:3, :3].T + E[:3, 3]
+def run_ours(frames, cfg, device="cuda", out_dir="/kaggle/working/out/ours"):
+    bundle, ok = build_bundle(frames, cfg, device=device)
+    res = run_ours_bundle(bundle, cfg, out_dir)
+    res["solv3r_ok"] = ok
+    res["fallback"] = not ok
+    return res
