@@ -58,12 +58,25 @@ SEVEN_URL = "https://download.microsoft.com/download/2/8/5/28564B23-0828-408F-86
 
 
 def load_7scenes(scene: str = "chess", max_frames: int = 48):
+    # 1) attached Kaggle dataset (fast internal network, no Microsoft download)
+    for cand in glob.glob(f"/kaggle/input/**/{scene}", recursive=True):
+        if os.path.isdir(cand) and glob.glob(os.path.join(cand, "seq-*")):
+            return _load_7scenes_dir(cand, scene, max_frames)
+    # 2) download from Microsoft
     root = os.path.join(DATA_DIR, "7scenes")
     z = _get(SEVEN_URL.format(scene=scene), os.path.join(root, f"{scene}.zip"))
     _unzip(z, root)
+    os.remove(z)  # free disk (Kaggle 20 GB cap)
     sdir = os.path.join(root, scene)
     for seqz in glob.glob(os.path.join(sdir, "seq-*.zip")):  # nested sequence zips
         _unzip(seqz, sdir)
+        os.remove(seqz)
+    return _load_7scenes_dir(sdir, scene, max_frames)
+
+
+def _load_7scenes_dir(sdir: str, scene: str, max_frames: int):
+    from PIL import Image
+
     frames, gt_c2w = [], []
     for seq in sorted(glob.glob(os.path.join(sdir, "seq-*"))):
         if not os.path.isdir(seq):
@@ -71,7 +84,8 @@ def load_7scenes(scene: str = "chess", max_frames: int = 48):
         for p in sorted(glob.glob(os.path.join(seq, "*.color.png")))[:max_frames]:
             fid = len(frames)
             color = _read_png(p)
-            depth = _read_png(p.replace(".color.png", ".depth.png")).astype(np.float32) / 1000.0
+            depth = np.asarray(Image.open(p.replace(".color.png", ".depth.png"))).astype(np.float32) / 1000.0
+            depth[depth > 65.0] = 0.0  # 7-Scenes invalid = 65535 mm
             c2w = np.loadtxt(p.replace(".color.png", ".pose.txt")).reshape(4, 4)
             frames.append(dict(fid=fid, color=color, depth=depth, c2w=c2w, K=SEVEN_K.copy()))
             gt_c2w.append(c2w)
@@ -140,6 +154,44 @@ def _load_ply(path: str):
     return np.asarray(o3d.io.read_point_cloud(path).points)
 
 
+def load_usegeo(strip: str = "1", max_frames: int = 48):
+    root = os.path.join(DATA_DIR, "usegeo")
+    shares = {"1": "1gJRLdQ71", "2": "c4LlTkVjT", "3": "r4o1tdCNv"}
+    token = shares.get(str(strip), "1gJRLdQ71")
+    url = f"https://eostore.itc.utwente.nl:5001/sharing/{token}/download"
+    zp = os.path.join(root, f"strip{strip}.zip")
+    os.makedirs(root, exist_ok=True)
+    if not os.path.exists(zp):
+        import ssl
+        import urllib.request
+
+        print(f"[data] download UseGeo strip {strip} -> {zp}", flush=True)
+        ctx = ssl._create_unverified_context()
+        with urllib.request.urlopen(urllib.request.Request(url), timeout=120, context=ctx) as r, open(zp, "wb") as f:
+            f.write(r.read())
+    _unzip(zp, root)
+    base = os.path.join(root, f"strip{strip}")
+    if not os.path.isdir(base):
+        base = root
+    imgs = sorted(glob.glob(os.path.join(base, "**", "*.jpg"), recursive=True))[:max_frames]
+    frames = []
+    for i, p in enumerate(imgs):
+        color = _read_png(p)
+        H, W = color.shape[:2]
+        K = np.array([[W / 2.0, 0, W / 2.0], [0, H / 2.0, H / 2.0], [0, 0, 1]])
+        frames.append(dict(fid=i, color=color, depth=None, c2w=np.eye(4), K=K))
+    pts = None
+    for cand in glob.glob(os.path.join(base, "**", "*.ply"), recursive=True):
+        pts = _load_ply(cand)
+        break
+    gt = dict(c2w_gt=None, depth_gt=None, points_gt=pts, mesh_gt=None, name=f"usegeo-strip{strip}")
+    return frames, gt
+
+
+def load_uavff3d(*a, **k):
+    raise NotImplementedError("UAVFF3D is on Baidu Netdisk (code 1234) - manual download; use UseGeo")
+
+
 def get(name: str, scene: str, max_frames: int = 48):
     if name == "7scenes":
         return load_7scenes(scene, max_frames)
@@ -147,4 +199,8 @@ def get(name: str, scene: str, max_frames: int = 48):
         return load_dtu(scene, max_frames)
     if name == "tnt":
         return load_tnt(scene, max_frames)
+    if name == "usegeo":
+        return load_usegeo(scene, max_frames)
+    if name == "uavff3d":
+        return load_uavff3d(scene, max_frames)
     raise ValueError(f"unknown dataset {name}")

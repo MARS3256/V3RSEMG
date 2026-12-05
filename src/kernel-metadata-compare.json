@@ -7,5 +7,5 @@
   "is_private": true,
   "enable_gpu": true,
   "enable_internet": true,
-  "dataset_sources": ["marsvxi3/v3rsemg-src"]
+  "dataset_sources": ["marsvxi3/v3rsemg-src", "kmader/rgbd-scene-time-lapses"]
 }

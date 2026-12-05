@@ -1,0 +1,17 @@
+{
+ "scene_id": "m3",
+ "emitter": "v3rsemg",
+ "method": "M3",
+ "face_budget": 200000,
+ "voxel_size": 0.05,
+ "preset": "t4",
+ "cap_4gb": false,
+ "generated_at": "2026-12-04T21:19:55",
+ "live": true,
+ "heldout": {
+  "psnr": 18.043429965236925,
+  "ssim": 0.4131799934013937,
+  "lpips": 0.5665271083513895
+ },
+ "delta2": true
+}

@@ -36,7 +36,14 @@ def eval_depth(result, gt):
     G = gt["depth_gt"]
     if G is None or result.get("depth") is None:
         raise ValueError("no depth for depth eval")
-    return {"output": "depth", **depth_metrics(np.asarray(result["depth"]), G)}
+    pred = np.asarray(result["depth"], np.float64)
+    G = np.asarray(G, np.float64)
+    if G.shape != pred.shape:
+        from PIL import Image
+
+        G = np.stack([np.asarray(Image.fromarray(g.astype(np.float32)).resize(
+            (pred.shape[2], pred.shape[1]), Image.NEAREST)) for g in G]).astype(np.float64)
+    return {"output": "depth", **depth_metrics(pred, G)}
 
 
 def evaluate(result, gt, tau=0.05):

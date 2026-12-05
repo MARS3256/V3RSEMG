@@ -28,6 +28,8 @@ def run_frontend(frames, cfg, model=None, device: str = "cuda"):
         model = Solv3R.from_pretrained(device=device)
     if torch.is_tensor(frames):
         imgs = frames
+    elif isinstance(frames, (list, tuple)):
+        imgs = load_images(list(frames))
     else:
         imgs = load_images(list_images(frames, max_images=cfg.max_frames))
     solver = StreamingSolver(model, cfg.stream_preset, depth=cfg.depth)

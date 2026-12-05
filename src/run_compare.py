@@ -40,6 +40,7 @@ def _bootstrap():
         "vggt": "git+https://github.com/facebookresearch/vggt.git",
         "pi3": "git+https://github.com/yyfz/Pi3.git",
         "depth_anything_3": "git+https://github.com/ByteDance-Seed/Depth-Anything-3.git",
+        "solv3r": "git+https://github.com/ubc-vision/solv3r.git",
     }.items():
         try:
             importlib.import_module(mod)
@@ -48,8 +49,8 @@ def _bootstrap():
             pip("--ignore-requires-python", spec)
 
 
-ALL_CELLS = [f"{m}:{d}:{s}" for m in ("vggt", "pi3", "da3")
-             for d, s in (("7scenes", "chess"), ("7scenes", "fire"))]
+ALL_CELLS = [f"{m}:{d}:{s}" for m in ("ours", "vggt", "pi3", "da3")
+             for d, s in (("usegeo", "1"), ("7scenes", "chess"))]
 
 
 def _pending():
@@ -67,8 +68,11 @@ def _load_state():
 
 def main():
     _bootstrap()
-    from v3rsemg.compare import datasets, evaluate, frontends
+    from v3rsemg.compare import datasets, evaluate, frontends, ours
+    from v3rsemg.config import Config
 
+    cfg = Config(preset="t4")
+    cfg.long_side = 252
     os.makedirs(OUT, exist_ok=True)
     state = _load_state()
     for cell in _pending():
@@ -78,8 +82,11 @@ def main():
             continue
         print(f"[run] {cell}", flush=True)
         try:
-            frames, gt = datasets.get(ds, scene, max_frames=48)
-            result = frontends.run(model, frames, device="cuda")
+            frames, gt = datasets.get(ds, scene, max_frames=8)
+            if model == "ours":
+                result = ours.run_ours(frames, cfg, device="cuda")
+            else:
+                result = frontends.run(model, frames, device="cuda")
             metrics = evaluate.evaluate(result, gt)
             cdir = os.path.join(OUT, f"{model}_{ds}_{scene}")
             os.makedirs(cdir, exist_ok=True)
@@ -90,6 +97,9 @@ def main():
             state[cell] = {"status": "done", "metrics": metrics}
             print(f"[done] {cell} {metrics}", flush=True)
         except Exception as e:
+            import traceback
+
+            traceback.print_exc()
             state[cell] = {"status": "failed", "error": f"{type(e).__name__}: {e}"}
             print(f"[FAIL] {cell}: {e}", flush=True)
         json.dump(state, open(STATE, "w"), indent=2, default=str)
