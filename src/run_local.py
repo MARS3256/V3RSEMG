@@ -18,6 +18,8 @@ def main() -> None:
     cfg = Config(preset="local4gb")
     here = os.path.dirname(os.path.abspath(__file__))
     frames = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "sample.mp4")
+    if not os.path.isfile(frames):
+        frames = os.path.join(here, "..", "data", "samples", "sample.mp4")
     print(f"[local] cfg={cfg.summary()} frames={frames}", flush=True)
     # local AMD/CPU: only M4 is guaranteed; try M2 on CPU, skip CUDA-only M1/M3
     methods = ("M4", "M2") if not _cuda() else ("M4", "M1", "M3", "M2")

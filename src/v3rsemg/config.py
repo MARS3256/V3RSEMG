@@ -54,7 +54,7 @@ class Config:
 
     # ---- paths ----
     data_dir: str = "data"
-    out_dir: str = "out"
+    out_dir: str = "output/out"
     cache_root: str = "cache"
 
     # ---- ablation / sweep knobs (comparison runner) ----

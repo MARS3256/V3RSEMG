@@ -30,7 +30,7 @@ def _save(fig, name):
 def _ledger():
     import csv
 
-    p = os.path.join(ROOT, "out", "ledger.csv")
+    p = os.path.join(ROOT, "output", "out", "ledger.csv")
     if not os.path.isfile(p):
         return []
     return list(csv.DictReader(open(p)))
@@ -39,7 +39,7 @@ def _ledger():
 def _compare_metrics():
     """{model_dataset_scene: metrics} from out_compare (latest pulled)."""
     out = {}
-    for p in glob.glob(os.path.join(ROOT, "out_compare", "out", "compare", "*", "metrics.json")):
+    for p in glob.glob(os.path.join(ROOT, "output", "compare", "out", "compare", "*", "metrics.json")):
         try:
             out[os.path.basename(os.path.dirname(p))] = json.load(open(p))
         except Exception:
@@ -48,7 +48,7 @@ def _compare_metrics():
 
 
 def _sweep():
-    for p in glob.glob(os.path.join(ROOT, "out_compare", "out", "compare",
+    for p in glob.glob(os.path.join(ROOT, "output", "compare", "out", "compare",
                                     "ours_sweep_*", "sweep.json")):
         try:
             return json.load(open(p))
@@ -146,8 +146,8 @@ def fig_sweep():
 # ---------------------------------------------------------------- fig: preview montage
 def fig_montage():
     cands = []
-    for pat in ("out/out/M*/preview.png", "out/M*/preview.png",
-                "out_compare/out/ours/preview.png", "out_compare/out/**/preview.png"):
+    for pat in ("output/out/out/M*/preview.png", "output/out/M*/preview.png",
+                "output/compare/out/ours/preview.png", "output/compare/out/**/preview.png"):
         cands += glob.glob(os.path.join(ROOT, pat), recursive=True)
     cands = sorted(set(cands))
     if not cands:

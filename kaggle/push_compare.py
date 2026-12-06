@@ -2,7 +2,7 @@
 
   python kaggle\\push_compare.py push     # run all pending cells on T4
   python kaggle\\push_compare.py status
-  python kaggle\\push_compare.py output   # pull /kaggle/working -> out_compare/
+  python kaggle\\push_compare.py output   # pull /kaggle/working -> output/compare/
   python kaggle\\push_compare.py logs
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
 SLUG = "marsvxi3/v3rsemg-compare"
-OUT = os.path.join(ROOT, "out_compare")
+OUT = os.path.join(ROOT, "output", "compare")
 
 
 def _k(*a):

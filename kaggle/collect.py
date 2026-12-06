@@ -20,7 +20,7 @@ def _cap(args: list[str]) -> str:
 
 def collect(slug: str = SLUG) -> str:
     ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    dest = os.path.join(ROOT, "results", f"{slug.split('/')[-1]}_{ts}")
+    dest = os.path.join(ROOT, "output", "results", f"{slug.split('/')[-1]}_{ts}")
     out = os.path.join(dest, "out")
     os.makedirs(out, exist_ok=True)
     print(f"[collect] {slug} -> {dest}", flush=True)

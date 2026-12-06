@@ -118,9 +118,12 @@ def main() -> None:
     print(f"[tsdf] voxel={cfg.voxel_size} depth_trunc={cfg.depth_trunc}", flush=True)
     frames_src = os.environ.get("FRAMES", "").strip()
     here = os.path.dirname(os.path.abspath(__file__))
+    root = os.path.dirname(here)
     sample = os.path.join(_PKG_DIR or here, "sample.mp4")
     if not os.path.isfile(sample):
         sample = os.path.join(here, "sample.mp4")
+    if not os.path.isfile(sample):
+        sample = os.path.join(root, "data", "samples", "sample.mp4")
     frames_src = frames_src or sample
     print(f"[tsdf] frames={frames_src}", flush=True)
 

@@ -129,9 +129,12 @@ def main() -> None:
     frames = os.environ.get("FRAMES", "").strip()
     if not frames:
         here = os.path.dirname(os.path.abspath(__file__))
+        root = os.path.dirname(os.path.dirname(here))
         sample = os.path.join(_PKG_DIR or here, "sample.mp4")
         if not os.path.isfile(sample):
             sample = os.path.join(here, "sample.mp4")
+        if not os.path.isfile(sample):
+            sample = os.path.join(root, "data", "samples", "sample.mp4")
         frames = sample if os.path.isfile(sample) else _synthetic_clip("/kaggle/working/frames")
     print(f"[kaggle] cfg={cfg.summary()} frames={frames}", flush=True)
     methods = tuple(m for m in os.environ.get("METHODS", "M4,M3,M2").split(",") if m)

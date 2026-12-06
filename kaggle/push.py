@@ -3,7 +3,7 @@
 Usage (from the repo root D:\\Study\\Caps\\V3RSEMG):
   python kaggle\\push.py push     # upload + run on 2x T4
   python kaggle\\push.py status   # queued | running | complete | error
-  python kaggle\\push.py output   # download /kaggle/working -> out/
+  python kaggle\\push.py output   # download /kaggle/working -> output/out/
   python kaggle\\push.py logs     # tail the run log
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
 KERNEL = "marsvxi3/v3rsemg-immediate"
-OUT = os.path.join(ROOT, "out")
+OUT = os.path.join(ROOT, "output", "out")
 
 
 def _k(*args: str) -> None:
