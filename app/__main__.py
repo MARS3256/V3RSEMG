@@ -1,5 +1,5 @@
 """Entry point for `python -m app`."""
 
-from app.window import main
+from app.core.app import main
 
 main()

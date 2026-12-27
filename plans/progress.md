@@ -4,6 +4,23 @@ Newest entry first. One entry per task card or meaningful work chunk.
 
 ---
 
+## 2026-12-27 — Modularize the desktop app UI
+
+Status: done. Files changed:
+- app/core/__init__.py, app/core/app.py (NEW): V3RApp main window + main() moved here from app/window.py.
+- app/core/state.py, app/core/runner.py, app/core/rescue.py (MOVED from app/state.py, app/runner.py, app/rescue_view.py; imports re-pointed to app.core).
+- app/widgets/stat_tile.py, app/widgets/status_pill.py, app/widgets/__init__.py (NEW): StatTile/StatusPill moved out of app/theme.py.
+- app/panels/__init__.py, app/panels/top_panel.py, app/panels/left_panel/{__init__,input,model,output}.py, app/panels/right_panel/{__init__,map,table}.py (NEW): Left panel = Input → Start RECON → Device (+ Cloud inline) → Model (+ options inline) → Output; Right panel = tiles → map notebook → target table. Options merged into Model panel; Cloud settings stay under Device (not at bottom).
+- app/theme.py: removed StatTile/StatusPill (now in app.widgets).
+- app/window.py (thin shim re-exporting app.core.app), app/__main__.py (imports app.core.app), app/map_view.py, app/objects_dialog.py, tests/test_app.py, tests/test_rescue_geo.py (imports re-pointed to app.core.*).
+- Deleted app/state.py, app/runner.py, app/rescue_view.py.
+
+UI behaviour changes: START RECON button sits right after Input; gray when no input, blue when ready, red while running; chosen video filename renders bigger; a connected stream auto-clears the video link and runs in stream mode; Output card is last (after Input).
+
+Verification: ruff format/check clean (1 pre-existing B007 in tests/test_cloud_server.py left as-is); mypy clean (106 files); py_compile OK on all touched files; pytest 83 passed, 2 skipped, 2 pre-existing failures unrelated to this change (cv2/onnx not installed in this env; worker/app.py 225 lines predates this change). Next step: none.
+
+---
+
 ## 2026-12-27 — Cloud UX fixes: httpx dep, status colours, cloud-empty validation
 
 Status: done. Files changed:

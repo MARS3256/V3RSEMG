@@ -10,8 +10,8 @@ from pathlib import Path
 from tkinter import messagebox, ttk
 
 from app import theme
+from app.core.runner import _NO_WINDOW
 from app.objects import CATEGORIES, ObjectList, export_python, rebuild_command
-from app.runner import _NO_WINDOW
 from app.theme import BG, CARD, MUTED, FlatButton, label
 
 _ON, _OFF = "[x]", "[ ]"
