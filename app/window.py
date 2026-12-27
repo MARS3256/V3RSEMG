@@ -21,15 +21,20 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 import numpy as np
 
 from app import blender_link, theme
+from app.devices import device_row, scan_devices
 from app.helper_run import last_error, run_helper
 from app.image_panel import ImagePanel, newest_boxed_frame
 from app.map_render import Pin
 from app.map_view import MapView
+from app.model_options import engine_rows, load_model_menu
 from app.objects import ObjectList
 from app.objects_dialog import ObjectsDialog
+from app.options import OptionPanel
+from app.outputs import OUTPUTS, VIEWERS
 from app.rescue_view import RescueState
 from app.runner import RunController, probe
 from app.scene_view import SceneView
+from app.sidebar import ScrollableSidebar
 from app.state import AppSettings, LiveRun
 from app.theme import BG, CARD, MUTED, PANEL, FlatButton, Segmented, StatTile, StatusPill, card, label
 from app.video_player import VideoPlayer
@@ -84,7 +89,7 @@ class V3RApp:
         self._build_header()
         body = tk.Frame(root, bg=BG)
         body.pack(fill="both", expand=True, padx=16, pady=(0, 16))
-        self._build_sidebar(tk.Frame(body, bg=BG, width=340))
+        self._build_sidebar(body)
         self._build_main(tk.Frame(body, bg=BG))
         credit = label(root, "Developed by Priyangbada Pikee Ranjinee", 8, MUTED, bg=BG)
         credit.place(relx=1.0, rely=1.0, anchor="se", x=-16, y=-1)
@@ -111,17 +116,19 @@ class V3RApp:
         self.text_label = label(status, "Choose a video, then press START.", 9, MUTED, bg=BG, anchor="e")
         self.text_label.pack(fill="x")
 
-    def _build_sidebar(self, side: tk.Frame) -> None:
-        side.pack(side="left", fill="y", padx=(0, 16))
-        side.pack_propagate(False)
-        self._build_source(card(side, "1", "Video source"))
-        self._build_settings(card(side, "2", "Settings"))
-        self.start_button = FlatButton(side, _START, self.toggle, _GREEN, _GREEN_HOVER, size=13, bold=True, pady=9)
+    def _build_sidebar(self, body: tk.Frame) -> None:
+        self.scroll = ScrollableSidebar(body)
+        inner = self.scroll.inner
+        self._build_source(card(inner, "1", "Video source"))
+        self._build_device(card(inner, "2", "Device"))
+        self._build_model(card(inner, "3", "Model"))
+        self._build_outputs(card(inner, "4", "Outputs"))
+        self.start_button = FlatButton(inner, _START, self.toggle, _GREEN, _GREEN_HOVER, size=13, bold=True, pady=9)
         self.start_button.pack(fill="x", pady=(0, 8))
-        FlatButton(side, "Open in Blender  (3D view)", self.open_blender, _BLUE, _BLUE_HOVER, bold=True, pady=8).pack(
+        FlatButton(inner, "Open in Blender  (3D view)", self.open_blender, _BLUE, _BLUE_HOVER, bold=True, pady=8).pack(
             fill="x", pady=(0, 6)
         )
-        row = tk.Frame(side, bg=BG)
+        row = tk.Frame(inner, bg=BG)
         row.pack(fill="x", pady=(0, 10))
         FlatButton(row, "Results", self.open_folder, pady=6).pack(side="left", fill="x", expand=True)
         FlatButton(row, "Build mesh", self.build_mesh, pady=6).pack(side="left", fill="x", expand=True, padx=(6, 0))
@@ -144,32 +151,32 @@ class V3RApp:
             side="left", padx=(6, 0)
         )
         self.stream_label = label(body, "", 9, MUTED, bg=CARD)  # packed only once a stream is checked
+        label(body, "Drone height above ground (0 = unknown)", 9, MUTED, bg=CARD).pack(fill="x", pady=(8, 0))
+        alt = tk.Frame(body, bg=CARD)
+        alt.pack(fill="x", pady=(3, 0))
+        self.altitude_var = tk.StringVar(value=f"{self.settings.altitude_m:g}")
+        ttk.Spinbox(alt, from_=0, to=2000, increment=5, textvariable=self.altitude_var, width=6).pack(side="left")
+        label(alt, " m", 9, MUTED, bg=CARD).pack(side="left")
+        self.objects_button = FlatButton(
+            alt, self._objects_text(), self.open_objects, theme.RAISED, theme.RAISED_HOVER, pady=3
+        )
+        self.objects_button.pack(side="right")
 
-    def _build_settings(self, body: tk.Frame) -> None:
-        self.preset_var = tk.StringVar(value=self.settings.preset)
-        self.engine_var = tk.StringVar(value=self.settings.engine)
-        self.device_var = tk.StringVar(value=self.settings.device)
-        self.device_mode_var = tk.StringVar(value=self.settings.recon_device)
+    def _build_device(self, body: tk.Frame) -> None:
+        self.devices = scan_devices()
+        self.device_rows = [device_row(d) for d in self.devices]
+        current = next((d for d in self.devices if d.key == self.settings.device), self.devices[0])
+        self.device_var = tk.StringVar(value=device_row(current))
+        ttk.Combobox(body, textvariable=self.device_var, values=self.device_rows, state="readonly").pack(
+            fill="x", pady=(2, 4)
+        )
+        self.device_note = tk.Label(body, text="", bg=CARD, fg=MUTED, font=(theme.FONT, 8), anchor="w", justify="left")
+        self.device_note.pack(fill="x")
+        self.cloud_panel = tk.Frame(body, bg=CARD)
         self.cloud_url_var = tk.StringVar(value=self.settings.cloud_url)
         self.cloud_token_var = tk.StringVar(value=self.settings.cloud_token)
         self.cloud_model_var = tk.StringVar(value=self.settings.cloud_model)
-        self.splat_mode_var = tk.StringVar(value=self.settings.splat_mode)
-        self.viewer_var = tk.StringVar(value=self.settings.viewer)
-        self.altitude_var = tk.StringVar(value=f"{self.settings.altitude_m:g}")
         self.cloud_status_var = tk.StringVar(value="")
-        label(body, "This computer", 9, MUTED, bg=CARD).pack(fill="x")
-        Segmented(body, self.preset_var, [("laptop", "Laptop"), ("desktop", "Desktop GPU")]).pack(fill="x", pady=(2, 6))
-        label(body, "3D engine", 9, MUTED, bg=CARD).pack(fill="x")
-        Segmented(
-            body, self.engine_var, [("solv3r_mesh", "Solv3R + mesh"), ("solv3r", "Solv3R"), ("dvlt", "Deja View")]
-        ).pack(fill="x", pady=(2, 6))
-        label(body, "Run 3D reconstruction on", 9, MUTED, bg=CARD).pack(fill="x")
-        Segmented(body, self.device_var, [("directml", "GPU (DirectML)"), ("cpu", "CPU")]).pack(fill="x", pady=(2, 6))
-        label(body, "Reconstruction runs on", 9, MUTED, bg=CARD).pack(fill="x")
-        Segmented(body, self.device_mode_var, [("local", "Local PC"), ("cloud", "Cloud tunnel")]).pack(
-            fill="x", pady=(2, 6)
-        )
-        self.cloud_panel = tk.Frame(body, bg=CARD)
         label(self.cloud_panel, "Cloud URL", 9, MUTED, bg=CARD).pack(fill="x")
         ttk.Entry(self.cloud_panel, textvariable=self.cloud_url_var).pack(fill="x", pady=(2, 4))
         trow = tk.Frame(self.cloud_panel, bg=CARD)
@@ -186,25 +193,68 @@ class V3RApp:
             self.cloud_panel, textvariable=self.cloud_status_var, font=("Segoe UI", 8), bg=CARD
         )
         self.cloud_status.pack(fill="x", pady=(4, 0))
-        label(body, "Splat output", 9, MUTED, bg=CARD).pack(fill="x")
-        Segmented(
-            body, self.splat_mode_var, [("points", "Points (Tk fallback)"), ("gaussians", "Gaussian splats")]
-        ).pack(fill="x", pady=(2, 6))
+        self._cloud_status_colour(theme.MUTED)
+        self.device_var.trace_add("write", lambda *_: self._device_changed())
+        self._device_changed()
+
+    def _build_model(self, body: tk.Frame) -> None:
+        rows = engine_rows()
+        self.model_labels = {str(row["label"]): str(row["name"]) for row in rows}
+        current = next((name for name, key in self.model_labels.items() if key == self.settings.model), "")
+        self.model_var = tk.StringVar(value=current or next(iter(self.model_labels)))
+        ttk.Combobox(body, textvariable=self.model_var, values=list(self.model_labels), state="readonly").pack(
+            fill="x", pady=(2, 4)
+        )
+        self.model_gate = tk.Label(
+            body, text="", bg=CARD, fg=theme.WARN, font=(theme.FONT, 8), anchor="w", justify="left"
+        )
+        self.model_gate.pack(fill="x")
+        self.model_options_frame = tk.Frame(body, bg=CARD)
+        self.model_options_frame.pack(fill="x")
+        self.model_panel: OptionPanel | None = None
+        self.model_var.trace_add("write", lambda *_: self._model_changed())
+        self._model_changed()
+
+    def _build_outputs(self, body: tk.Frame) -> None:
+        self.output_labels = {choice.label: choice.key for choice in OUTPUTS}
+        current = next((choice for choice in OUTPUTS if choice.key == self.settings.output), OUTPUTS[0])
+        self.output_var = tk.StringVar(value=current.label)
+        ttk.Combobox(body, textvariable=self.output_var, values=list(self.output_labels), state="readonly").pack(
+            fill="x", pady=(2, 4)
+        )
         label(body, "3D viewer", 9, MUTED, bg=CARD).pack(fill="x")
-        Segmented(body, self.viewer_var, [("browser", "Browser"), ("brush", "Brush"), ("blender", "Blender")]).pack(
-            fill="x", pady=(2, 6)
-        )
-        self.device_mode_var.trace_add("write", lambda *_: self._cloud_visibility())
-        self._cloud_visibility()
-        label(body, "Drone height above ground (0 = unknown)", 9, MUTED, bg=CARD).pack(fill="x")
-        row = tk.Frame(body, bg=CARD)
-        row.pack(fill="x", pady=(3, 0))
-        ttk.Spinbox(row, from_=0, to=2000, increment=5, textvariable=self.altitude_var, width=6).pack(side="left")
-        label(row, " m", 9, MUTED, bg=CARD).pack(side="left")
-        self.objects_button = FlatButton(
-            row, self._objects_text(), self.open_objects, theme.RAISED, theme.RAISED_HOVER, pady=3
-        )
-        self.objects_button.pack(side="right")
+        self.viewer_var = tk.StringVar(value=self.settings.viewer)
+        Segmented(body, self.viewer_var, list(VIEWERS)).pack(fill="x", pady=(2, 0))
+
+    def _device_key(self) -> str:
+        row = self.device_var.get()
+        return next((d.key for d in self.devices if device_row(d) == row), self.devices[0].key)
+
+    def _model_key(self) -> str:
+        return self.model_labels.get(self.model_var.get(), "solv3r")
+
+    def _output_key(self) -> str:
+        return self.output_labels.get(self.output_var.get(), "splats")
+
+    def _device_changed(self) -> None:
+        device = next((d for d in self.devices if d.key == self._device_key()), self.devices[0])
+        self.device_note.configure(text="" if device.available else f"unavailable: {device.detail}")
+        if device.key == "cloud":
+            self.cloud_panel.pack(fill="x", pady=(4, 0))
+        else:
+            self.cloud_panel.pack_forget()
+
+    def _model_changed(self) -> None:
+        menu = load_model_menu(self._model_key())
+        for child in self.model_options_frame.winfo_children():
+            child.destroy()
+        self.model_panel = None
+        if menu.gate:
+            self.model_gate.configure(text=f"release-gated: {menu.gate}")
+            return
+        self.model_gate.configure(text="")
+        self.model_panel = OptionPanel(self.model_options_frame, menu.options, self.settings.model_options)
+        self.model_panel.pack(fill="x")
 
     def _build_main(self, main: tk.Frame) -> None:
         main.pack(side="left", fill="both", expand=True)
@@ -764,25 +814,22 @@ class V3RApp:
 
     def _collect(self) -> None:
         self.settings.stream = self.stream_var.get().strip()
-        self.settings.preset, self.settings.device = self.preset_var.get(), self.device_var.get()
-        self.settings.engine = self.engine_var.get()
-        self.settings.recon_device = self.device_mode_var.get()
+        self.settings.device = self._device_key()
+        self.settings.model = self._model_key()
+        self.settings.output = self._output_key()
         self.settings.cloud_url = self.cloud_url_var.get().strip()
         self.settings.cloud_token = self.cloud_token_var.get().strip()
         self.settings.cloud_model = self.cloud_model_var.get()
-        self.settings.splat_mode = self.splat_mode_var.get()
         self.settings.viewer = self.viewer_var.get()
+        if self.model_panel is not None:
+            self.settings.model_options = {**self.settings.model_options, **self.model_panel.collect()}
         try:
             self.settings.altitude_m = max(0.0, float(self.altitude_var.get() or 0))
         except ValueError:
             self.settings.altitude_m = 0.0
 
-    def _cloud_visibility(self) -> None:
-        """Show the cloud connection fields only when reconstruction runs on the cloud."""
-        if self.device_mode_var.get() == "cloud":
-            self.cloud_panel.pack(fill="x", pady=(0, 6))
-        else:
-            self.cloud_panel.pack_forget()
+    def _cloud_status_colour(self, colour: str) -> None:
+        self.cloud_status.configure(fg=colour)
 
     def _test_cloud(self) -> None:
         """Check the cloud node /health with the bearer token, off the UI thread."""
@@ -790,22 +837,36 @@ class V3RApp:
         token = self.cloud_token_var.get().strip()
         if not url or not token:
             self.cloud_status_var.set("enter URL and token")
+            self._cloud_status_colour(theme.WARN)
             return
         self.cloud_status_var.set("testing...")
+        self._cloud_status_colour(theme.WARN)
         threading.Thread(target=self._test_cloud_thread, args=(url, token), daemon=True).start()
 
     def _test_cloud_thread(self, url: str, token: str) -> None:
-        import httpx
+        try:
+            import httpx
+        except ModuleNotFoundError:
+            self.cloud_status_var.set("httpx not installed — re-run 1_SETUP.bat")
+            self._cloud_status_colour(theme.BAD)
+            return
 
         try:
             resp = httpx.get(url.rstrip("/") + "/health", headers={"Authorization": f"Bearer {token}"}, timeout=8.0)
         except httpx.RequestError as exc:
             self.cloud_status_var.set(f"unreachable: {exc}")
+            self._cloud_status_colour(theme.BAD)
+            return
+        except Exception as exc:
+            self.cloud_status_var.set(f"error: {exc}")
+            self._cloud_status_colour(theme.BAD)
             return
         if resp.status_code == 200:
             self.cloud_status_var.set("cloud connection OK")
+            self._cloud_status_colour(theme.GOOD)
         else:
             self.cloud_status_var.set(f"HTTP {resp.status_code}")
+            self._cloud_status_colour(theme.BAD)
 
     def _newest_run(self) -> Path | None:
         runs = sorted((p for p in (REPO / "runs").glob("run_*") if p.is_dir()), reverse=True)

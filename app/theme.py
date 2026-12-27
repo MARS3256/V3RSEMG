@@ -74,6 +74,23 @@ def apply(root: tk.Tk) -> None:
     style.configure("TEntry", fieldbackground=CARD, foreground=TEXT, insertcolor=TEXT, padding=6)
     style.configure("TSpinbox", fieldbackground=CARD, foreground=TEXT, arrowcolor=TEXT, padding=5)
     style.configure(
+        "TCombobox",
+        fieldbackground=CARD,
+        background=CARD,
+        foreground=TEXT,
+        arrowcolor=TEXT,
+        bordercolor=LINE,
+        lightcolor=LINE,
+        darkcolor=LINE,
+        padding=6,
+    )
+    style.map(
+        "TCombobox",
+        fieldbackground=[("readonly", CARD), ("focus", CARD), ("!focus", CARD)],
+        foreground=[("readonly", TEXT), ("focus", TEXT), ("!focus", TEXT)],
+        background=[("readonly", CARD), ("focus", CARD), ("!focus", CARD)],
+    )
+    style.configure(
         "Treeview", background=CARD, fieldbackground=CARD, foreground=TEXT, rowheight=28, borderwidth=0, font=(FONT, 10)
     )
     style.configure("Treeview.Heading", background=PANEL, foreground=MUTED, relief="flat", font=(FONT, 9, "bold"))

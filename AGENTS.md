@@ -34,3 +34,6 @@ Maintain `plans/progress.md` for every task card or meaningful work chunk.
   the blocker; do not fabricate column names or values.
 - Run `ruff format`, `ruff check`, `mypy`, and `pytest` before calling a task done
   (`ruff format core worker recon_server tests`).
+- **Every test run has a 60-second wall cap.** Any test that needs longer must fail fast (or skip)
+  instead of hanging; a suite run must never block on one test. Set `pytest -x --timeout=60` or
+  an equivalent per-test deadline, and treat a timeout as a failure to fix, not a retry.

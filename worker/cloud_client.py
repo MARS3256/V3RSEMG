@@ -98,7 +98,20 @@ class CloudReconClient:
         if int(payload.get("accepted", -1)) != len(frames):
             raise ReconError(f"cloud accepted {payload.get('accepted')} of {len(frames)} frames for window {window}")
 
-    def poll(self, timeout_s: float = 0.0) -> dict[str, object] | None:
+    def upload_video(self, video_path: str, upload_id: str) -> None:
+        """Upload a whole video file to POST /upload (single chunk). The cloud node samples
+        frames and queues windows for reconstruction; results arrive via GET /blocks."""
+        data = Path(video_path).read_bytes()
+        total = len(data)
+        resp = self._client.post(
+            "/upload",
+            data={"upload_id": upload_id, "offset": "0", "sha256": "", "total": str(total)},
+            files={"chunk": ("video.mp4", data, "video/mp4")},
+            headers=self._headers("POST", "/upload"),
+        )
+        self._check(resp, "/upload")
+
+    def poll(self, timeout_s: float = 0.0, out_path: str | None = None) -> dict[str, object] | None:
         """Long-poll GET /blocks; download the NPZ block to out_path when one is ready."""
         deadline = time.monotonic() + max(timeout_s, 0.1)
         while True:
@@ -115,10 +128,13 @@ class CloudReconClient:
             seq = int(resp.headers["X-Seq"])
             window = int(resp.headers["X-Window"])
             data = resp.content
-            assert self._out_path is not None
-            out = Path(self._out_path)
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_bytes(data)
+            target = out_path or self._out_path
+            if target is not None:
+                out = Path(target)
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_bytes(data)
+            else:
+                out = None
             self._seq = seq
             try:
                 payload = json.loads(data)
@@ -133,7 +149,7 @@ class CloudReconClient:
                     "file": None,
                     "ms": 0.0,
                 }
-            return {"event": "result", "window": window, "ok": True, "file": str(out), "ms": 0.0}
+            return {"event": "result", "window": window, "ok": True, "file": str(out) if out else None, "ms": 0.0}
 
     def status(self) -> dict[str, object]:
         """Return {"queued", "blocks", "done"} from GET /status."""

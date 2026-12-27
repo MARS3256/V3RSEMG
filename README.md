@@ -19,7 +19,7 @@ V3R turns drone video into a **textured 3D map** and marks every **human, animal
 
 ## Quick start (Windows)
 
-You need Python 3.11, Git and (optionally) Blender 5.2+.
+You need Python 3.11–3.13, Git and (optionally) Blender 5.2+.
 
 ```
 git clone https://github.com/Priyangbada-Pikee-Ranjinee/V3R-2.0.git

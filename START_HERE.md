@@ -2,7 +2,7 @@
 
 V3R finds **people, animals, trees, vehicles and boats** in drone video and puts them on a map.
 
-You need: **Python 3.11**, **Git**, and (optional) **Blender 5.2**. Internet for the first setup.
+You need: **Python 3.11–3.13**, **Git**, and (optional) **Blender 5.2**. Internet for the first setup.
 
 ---
 
@@ -12,7 +12,7 @@ You need: **Python 3.11**, **Git**, and (optional) **Blender 5.2**. Internet for
 2. Open `C:\V3R-main` and **double-click `1_SETUP.bat`**.
 3. Wait until the black window says **[OK] Setup finished**. Close it.
 
-If it says *Python 3.11 not found* or *Git not found*, install that one and double-click `1_SETUP.bat` again.
+If it says *Python not found* or *Git not found*, install Python and double-click `1_SETUP.bat` again.
 
 ## B. Every time: use the V3R app
 

@@ -21,6 +21,8 @@ packages = ["core", "worker", "recon_server", "mesher", "showcase"]
 minversion = "8.0"
 testpaths = ["tests"]
 pythonpath = ["."]
+timeout = 60
+addopts = "--timeout=60 --timeout-method=thread"
 markers = [
     "gpu: requires an AMD RX 5700 XT with DirectML; skipped when no GPU is present",
 ]

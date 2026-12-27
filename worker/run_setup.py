@@ -23,11 +23,16 @@ def open_source(config: WorkerConfig, live: LiveSettings) -> FileSource | Stream
 
 def recon_command(config: WorkerConfig, live: LiveSettings) -> list[str]:
     """Return the recon server command with the 3D-engine settings appended."""
-    solv3r = live.recon_backend == "solv3r"
+    if live.recon_backend in ("solv3r", "solv3r_points"):
+        checkpoint = live.solv3r_checkpoint
+    elif live.recon_backend == "dvlt":
+        checkpoint = live.dvlt_checkpoint
+    else:
+        checkpoint = ""  # memor / loft / gated engines use the registry default
     options = {
         "--backend": live.recon_backend,
         "--device": live.dvlt_device,
-        "--checkpoint": live.solv3r_checkpoint if solv3r else live.dvlt_checkpoint,
+        "--checkpoint": checkpoint,
         "--image-size": str(live.dvlt_image_size),
         "--steps": str(live.dvlt_steps),
         "--preset": live.solv3r_preset,

@@ -10,19 +10,17 @@ import numpy as np
 from numpy.typing import NDArray
 
 from app.map_render import Pin
+from app.outputs import output_overrides
 
 PRESETS = {
     "laptop": {"window_frames": 4, "dvlt_image_size": 336, "dvlt_steps": 6, "keyframe_interval_s": 1.5},
     "desktop": {"window_frames": 8, "dvlt_image_size": 448, "dvlt_steps": 8, "keyframe_interval_s": 1.0},
 }
-SOLV3R_PRESETS = {  # Solv3R streams frame by frame: its preset sets the solver, the size its native 504 px
-    "laptop": {"solv3r_preset": "S4", "dvlt_image_size": 336, "mesh_face_budget": 150000},
-    "desktop": {"solv3r_preset": "L4", "dvlt_image_size": 504, "mesh_face_budget": 300000},
-}
-ENGINES = {  # app choice -> worker settings
-    "solv3r_mesh": {"recon_backend": "solv3r", "build_mesh": "on"},
-    "solv3r": {"recon_backend": "solv3r", "build_mesh": "off"},
-    "dvlt": {"recon_backend": "dvlt", "build_mesh": "off"},
+DEVICE_BACKENDS = {  # device dropdown -> (dvlt_device, compute_backend, recon_device)
+    "cpu": ("cpu", "cpu_reference", "local"),
+    "cuda": ("cuda", "directml", "local"),
+    "directml": ("directml", "directml", "local"),
+    "cloud": ("cpu", "cpu_reference", "cloud"),
 }
 MAP_POINTS_PER_CHUNK = 20000  # the 2D map only needs a preview; Blender gets the full clouds
 
@@ -34,18 +32,18 @@ class AppSettings:
     video: str = ""
     stream: str = ""
     device: str = "directml"
-    engine: str = "solv3r_mesh"
+    model: str = "solv3r"
+    output: str = "splats"
     altitude_m: float = 0.0
     preset: str = "laptop"
     blender: str = ""
     detector: str = ""
-    recon_device: str = "local"
     cloud_url: str = ""
     cloud_token: str = ""
     cloud_model: str = "solv3r"
-    splat_mode: str = "gaussians"
     viewer: str = "browser"
     blender_splat_min: str = "5.3"
+    model_options: dict[str, object] = field(default_factory=dict)
 
     @staticmethod
     def load(path: Path) -> AppSettings:
@@ -63,30 +61,23 @@ class AppSettings:
 
     def worker_settings(self) -> dict[str, object]:
         """Return the setting overrides sent to the worker."""
-        engine = self.engine if self.engine in ENGINES else "solv3r_mesh"
-        solv3r = ENGINES[engine]["recon_backend"] == "solv3r"
-        return {
-            **PRESETS[self.preset],
-            **(SOLV3R_PRESETS[self.preset] if solv3r else {}),
-            **ENGINES[engine],
-            "dvlt_device": self.device,
-            "compute_backend": "directml" if self.device == "directml" else "cpu_reference",
+        dvlt_device, compute_backend, recon_device = DEVICE_BACKENDS.get(self.device, DEVICE_BACKENDS["directml"])
+        overrides: dict[str, object] = {
+            **PRESETS[self.preset if self.preset in PRESETS else "laptop"],
+            **self.model_options,
+            "recon_backend": self.model,
+            "dvlt_device": dvlt_device,
+            "compute_backend": compute_backend,
+            "recon_device": recon_device,
             "flight_altitude_m": float(self.altitude_m),
             "debug_artifacts": "on",  # boxed keyframes feed the Camera view
-            "recon_device": self.recon_device,
-            "splat_mode": self.splat_mode,
             "viewer": self.viewer,
             "blender_splat_min": self.blender_splat_min,
-            **(
-                {
-                    "cloud_url": self.cloud_url,
-                    "cloud_token": self.cloud_token,
-                    "cloud_model": self.cloud_model,
-                }
-                if self.recon_device == "cloud"
-                else {}
-            ),
+            **output_overrides(self.output),
         }
+        if recon_device == "cloud":
+            overrides.update(cloud_url=self.cloud_url, cloud_token=self.cloud_token, cloud_model=self.cloud_model)
+        return overrides
 
 
 @dataclass

@@ -6,12 +6,12 @@
 #   .venv-v3r     runtime: ONNX Runtime DirectML (YOLO) + torch-directml (Solv3R / Deja View) + Open3D (mesh)
 #   .venv-export  one-off:  Ultralytics + CPU torch, only to export the YOLO model to ONNX
 # They are separate because Ultralytics would upgrade torch past 2.4.1, which torch-directml needs.
-# Requires: Python 3.11 (py launcher), Git, an up-to-date AMD Adrenalin driver (DirectX 12).
+# Requires: Python 3.11, 3.12 or 3.13 (py launcher), Git, an up-to-date AMD Adrenalin driver (DirectX 12).
 
 param(
     [switch]$SkipExport,
     [string]$PythonLauncher = "py",
-    [string]$PythonVersion = "-3.11"
+    [string]$PythonVersion = "-3.12"
 )
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
@@ -19,7 +19,7 @@ Set-Location $Root
 
 function Step($text) { Write-Host "`n=== $text ===" -ForegroundColor Cyan }
 
-Step "1/5 Runtime environment .venv-v3r (Python 3.11)"
+Step "1/5 Runtime environment .venv-v3r (Python 3.11-3.13)"
 & $PythonLauncher $PythonVersion -m venv .venv-v3r
 $Py = Join-Path $Root ".venv-v3r\Scripts\python.exe"
 & $Py -m pip install --upgrade pip wheel
@@ -33,7 +33,7 @@ Step "3/5 ONNX Runtime DirectML + OpenCV for YOLO and video"
 Step "4/5 Deja View (nv-tlabs/dvlt) without its torch==2.5.1 pin, then its inference dependencies"
 & $Py -m pip install --no-deps "git+https://github.com/nv-tlabs/dvlt.git"
 & $Py -m pip install "accelerate==1.8.1" "hydra-core==1.3.2" "omegaconf==2.3.0" "open3d==0.19.0" `
-    huggingface-hub safetensors h5py Pillow pydantic scipy tqdm rich matplotlib plotly requests
+    huggingface-hub safetensors h5py Pillow pydantic scipy tqdm rich matplotlib plotly requests httpx
 
 Step "4b/5 Solv3R (ubc-vision/solv3r) without its torch>=2.5 pin (runs on torch-directml's 2.4.1)"
 & $Py -m pip install --no-deps "git+https://github.com/ubc-vision/solv3r.git"

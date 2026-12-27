@@ -16,6 +16,7 @@ from core.ground import GroundFitError
 from core.live_messages import ErrorMessage, PipelineStatusMessage
 from recon_server.registry import labels as engine_labels
 from worker.artifacts import RunArtifacts
+from worker.cloud_client import CloudReconClient
 from worker.config import REPO_ROOT, WorkerConfig
 from worker.detector import DetectorError, YoloDetector, load_class_map, make_session
 from worker.keyframes import KeyframeSampler
@@ -62,6 +63,7 @@ class Pipeline:
         self.units = "m" if live.flight_altitude_m > 0.0 else "relative"
         self.state, self.text, self._last_status = "starting", "starting worker", 0.0
         self.targets = 0
+        self._cloud_video_uploaded = False
 
     def run(self) -> int:
         """Run to completion and return the process exit code (0 ok, 2 failed)."""
@@ -94,13 +96,30 @@ class Pipeline:
         sampler = KeyframeSampler(live.keyframe_interval_s, live.min_sharpness, live.dvlt_image_size)
         stage = KeyframeStage(sampler, detector, load_class_map(self.config.class_map), artifacts, self.counters)
         engine = engine_labels()[live.recon_backend]
-        self._status("loading_model", f"loading {engine} on {live.dvlt_device} (first run downloads weights)", True)
-        recon = ReconClient(recon_command(self.config, self.live), REPO_ROOT, log)
-        try:
+        if live.recon_device == "cloud":
+            if not live.cloud_url or not live.cloud_token:
+                raise ReconError(
+                    "cloud device selected but Cloud URL or token is empty — "
+                    "fill in Settings → Cloud and test the connection first"
+                )
+            self._status("loading_model", f"loading {engine} on cloud node ({live.cloud_model})", True)
+            cloud = CloudReconClient(live.cloud_url, live.cloud_token, live.cloud_timeout_s, log)
+            cloud.status()  # preflight: unreachable cloud node raises ReconError
+            if self.config.source_kind == "file":
+                self._status("loading_model", "uploading video to cloud node", True)
+                cloud.upload_video(self.config.source, self.config.run_id)
+                self._cloud_video_uploaded = True
+            recon: ReconTransport = cloud
+            self._status("anchoring", f"{engine} ready on cloud; waiting for first window", True)
+        else:
+            self._status("loading_model", f"loading {engine} on {live.dvlt_device} (first run downloads weights)", True)
+            recon = ReconClient(recon_command(self.config, self.live), REPO_ROOT, log)
             ready = recon.wait_ready(live.recon_start_timeout_s, self.stop)
             if ready is None:
+                recon.close(live.stop_timeout_s)
                 return
             self._status("anchoring", f"{engine} ready on {ready.get('device')}; waiting for first window", True)
+        try:
             planner = WindowPlanner(
                 live.window_frames, live.window_overlap, live.max_backlog_keyframes, self.config.source_kind == "stream"
             )
@@ -128,7 +147,8 @@ class Pipeline:
                 if loop.in_flight is None and not self._submit_step(run, recon, planner, loop):
                     break
                 waiting = loop.ended or planner.backlog_full()
-                reply = recon.poll(_POLL_S if waiting else 0.0)
+                poll_out = str(run.recon_npz(loop.in_flight[0].window_id)) if loop.in_flight else None
+                reply = recon.poll(_POLL_S if waiting else 0.0, out_path=poll_out)
                 if (
                     reply is not None
                     and loop.in_flight is not None
@@ -164,6 +184,11 @@ class Pipeline:
         plan = planner.next_plan(final=loop.ended)
         if plan is None:
             return not loop.ended
+        if self._cloud_video_uploaded:
+            # Cloud already has the whole video; no need to send frames. Mark in-flight
+            # so the loop polls for the cloud's result for this window.
+            loop.in_flight = (plan, time.monotonic())
+            return True
         run.window_frames_dir(plan.window_id)
         recon.submit(plan.window_id, [f.path for f in plan.frames], str(run.recon_npz(plan.window_id)))
         loop.in_flight = (plan, time.monotonic())

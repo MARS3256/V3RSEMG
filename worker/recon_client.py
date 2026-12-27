@@ -24,7 +24,7 @@ class ReconTransport(Protocol):
     """One window of frames in; one typed reply dict out. Local subprocess and cloud both implement this."""
 
     def submit(self, window: int, frames: list[str], out_path: str) -> None: ...
-    def poll(self, timeout_s: float = 0.0) -> dict[str, object] | None: ...
+    def poll(self, timeout_s: float = 0.0, out_path: str | None = None) -> dict[str, object] | None: ...
     def close(self, timeout_s: float) -> None: ...
 
 
@@ -69,8 +69,9 @@ class ReconClient:
         request = {"op": "reconstruct", "window": window, "frames": frames, "out": out_path}
         self._send(json.dumps(request))
 
-    def poll(self, timeout_s: float = 0.0) -> dict[str, object] | None:
-        """Return the next reply or None; raises ReconError if the process died with none left."""
+    def poll(self, timeout_s: float = 0.0, out_path: str | None = None) -> dict[str, object] | None:
+        """Return the next reply or None; raises ReconError if the process died with none left.
+        out_path is accepted for protocol compatibility (cloud mode); local mode writes NPZ itself."""
         try:
             return self._replies.get(timeout=timeout_s) if timeout_s > 0 else self._replies.get_nowait()
         except queue.Empty:

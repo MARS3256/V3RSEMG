@@ -4,7 +4,34 @@ Newest entry first. One entry per task card or meaningful work chunk.
 
 ---
 
-## 2026-12-27 — plan execution complete (all of plans/plan.md implemented)
+## 2026-12-27 — Cloud UX fixes: httpx dep, status colours, cloud-empty validation
+
+Status: done. Files changed:
+- scripts/setup_windows.ps1: added `httpx` to runtime venv pip install (was missing; cloud_client.py and _test_cloud_thread both import it).
+- app/window.py: added `_cloud_status_colour()`; `_test_cloud()` sets yellow while testing, red when URL/token empty; `_test_cloud_thread()` catches ModuleNotFoundError + all exceptions, uses green for success, red for failure.
+- worker/app.py: raises ReconError when recon_device=="cloud" but cloud_url/cloud_token empty, instead of crashing with opaque error.
+Root cause: httpx wasn't installed so the test-connection thread died silently (stuck on "testing..."), and cloud mode didn't validate that URL/token are filled in before connecting.
+Verification: ruff format/check pass; mypy clean; py_compile OK.
+
+Status: done. Files changed:
+- worker/app.py: Pipeline._run branches on live.recon_device. Cloud: CloudReconClient (HTTPS) + whole-video upload via /upload before the loop; _submit_step skips recon.submit() when video already uploaded; _loop passes out_path to poll(). Local: unchanged (subprocess + wait_ready).
+- worker/cloud_client.py: added upload_video() (POST /upload, single chunk); poll() accepts optional out_path so each window's NPZ saves to its own path.
+- worker/recon_client.py: ReconTransport.poll() and ReconClient.poll() accept optional out_path (protocol compatibility).
+- kaggle/v3r-cloud.ipynb: /frames handler removed `await request.body()` (was causing RuntimeError: Stream consumed because FastAPI already consumed the stream for Form/File params); replaced with body=b"".
+Root cause of 500 error: FastAPI parses Form/File before the handler runs, consuming the request stream; `await request.body()` then raised Stream consumed.
+Root cause of slow sending: client sent one window per HTTP request (/frames), waiting for each reply before sending the next. Now uploads the whole video once via /upload, cloud processes all windows, client polls /blocks for results.
+Verification: ruff format/check pass; mypy clean; py_compile OK. Not end-to-end tested (needs cloud node + tunnel).
+
+Status: done. Files changed:
+- app/theme.py: added TCombobox style (fieldbackground=CARD, foreground=TEXT, arrowcolor=TEXT) plus state maps so dropdown text is always the opposite of its background; applies to every ttk.Combobox in the app.
+Verification: ruff format/check pass; py_compile OK. Not GUI-tested (no display).
+
+Status: done. Files changed:
+- 1_SETUP.bat: py launcher now tries -3.11, -3.12, -3.13 and passes the found version to setup_windows.ps1 via -PythonVersion.
+- scripts/setup_windows.ps1: default $PythonVersion = "-3.12"; messages updated to 3.11-3.13.
+- README.md:22, START_HERE.md:5,15: Python 3.11 → 3.11–3.13.
+- scripts/build_nb.py:431: notebook language_info version 3.11 → 3.12.
+Verification: none yet (setup not re-run; requires internet/GPU). Next: run ruff format/check on changed files if Python available.
 
 Status: done. Files changed:
 - scripts/build_nb.py, scripts/export_detector.py: baseline ruff format/check fixes.

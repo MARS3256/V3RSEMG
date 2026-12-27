@@ -28,7 +28,7 @@ from worker.source import probe_stream
 def main(argv: list[str] | None = None) -> int:
     """Parse arguments, run the chosen command and return the exit code."""
     args = _parser().parse_args(argv)
-    if args.command is None:
+    if args.command is None and not args.config:
         _parser().print_help()
         return 2
     channel_stream = protected_stdout()
