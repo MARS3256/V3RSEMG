@@ -12,18 +12,20 @@ import time
 import numpy as np
 
 from core.debugio import RunFolder
-from core.live_messages import CloudMessage, TargetUpsertMessage
+from core.live_messages import CloudMessage, SplatMessage, TargetUpsertMessage
 from core.targets import Target
 from worker.artifacts import RunArtifacts
 from worker.bundle_writer import BundleWriter
 from worker.detector import YoloDetector
 from worker.keyframes import KeyframeSampler
+from worker.live_settings import LiveSettings
 from worker.mapping import GlobalMap, load_recon
 from worker.planner import WindowPlanner
 from worker.publisher import Channel, write_npz_atomic, write_ply
 from worker.records import KeyframeRecord, PlacedDetection, RescueDetection, WindowOutcome, WindowPlan
 from worker.report import Counters
 from worker.source import VideoFrame
+from worker.splat_writer import SplatWriter
 
 
 class KeyframeStage:
@@ -77,11 +79,13 @@ class WindowStage:
         artifacts: RunArtifacts,
         channel: Channel,
         counters: Counters,
+        live: LiveSettings,
     ) -> None:
         """Wire the stage to the map, planner, run folder, artefact writer, channel and counters."""
         self.map, self.planner, self.run = global_map, planner, run
         self.artifacts, self.channel, self.counters = artifacts, channel, counters
         self.bundle = BundleWriter(run)
+        self.writer = SplatWriter(live, run)
 
     def handle(self, plan: WindowPlan, reply: dict[str, object], submitted_at: float) -> None:
         """Process the server reply for plan: integrate, write files, send messages, log rows."""
@@ -98,6 +102,13 @@ class WindowStage:
             self.planner.accepted(plan)
             self.counters.windows_done += 1
             self._publish(plan, outcome)
+            if self.map.level is not None and recon is not None:
+                splat = self.writer.write(plan.window_id, recon, self.map.level)
+                if splat is not None:
+                    ply, splat_path = splat
+                    self.channel.send(
+                        SplatMessage(plan.window_id, ply, splat_path, len(outcome.points), self.map.level.units)
+                    )
         else:
             self.counters.windows_rejected += 1
             self.log_unplaced(plan.frames[plan.new_from :], plan.window_id)

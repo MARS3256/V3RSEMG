@@ -41,9 +41,18 @@ class SceneResult:
 
 
 def build_scene(
-    run_folder: str | Path, viewer: bool = True, progress: Callable[[str, int, int], None] | None = None
+    run_folder: str | Path,
+    viewer: bool = True,
+    splat_mode: str = "points",
+    progress: Callable[[str, int, int], None] | None = None,
 ) -> SceneResult:
     """Write run/solv3r/scene.ply, scene.npz and (optionally) viewer.html; raise ShowcaseError if impossible."""
+    run = Path(run_folder)
+    if splat_mode == "gaussians":
+        splat_scene = run / "splats" / "scene.ply"
+        if not splat_scene.is_file():
+            raise ShowcaseError("no Gaussian scene yet; map a video with splat_mode=gaussians first")
+        return SceneResult(str(splat_scene), str(splat_scene), "", 0, 0)
     try:
         import torch
         from solv3r.export import write_ply
@@ -52,7 +61,6 @@ def build_scene(
     except ImportError as exc:
         raise ShowcaseError(f"Solv3R is not installed here: {exc} (run UPDATE_SOLV3R.bat)") from exc
     tell = progress or (lambda _stage, _done, _total: None)
-    run = Path(run_folder)
     tell("reading the depth frames", 0, 1)
     frames = _load(run / "bundle")
     stream, images, times = _stream(frames, run / "bundle" / "level.json")

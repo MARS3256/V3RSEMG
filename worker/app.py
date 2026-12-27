@@ -14,6 +14,7 @@ from typing import IO
 from core.debugio import RunFolder, create_run_folder, png_gate, write_meta
 from core.ground import GroundFitError
 from core.live_messages import ErrorMessage, PipelineStatusMessage
+from recon_server.registry import labels as engine_labels
 from worker.artifacts import RunArtifacts
 from worker.config import REPO_ROOT, WorkerConfig
 from worker.detector import DetectorError, YoloDetector, load_class_map, make_session
@@ -23,7 +24,7 @@ from worker.mapping import GlobalMap
 from worker.mesh_step import build_run_mesh
 from worker.planner import WindowPlanner
 from worker.publisher import Channel
-from worker.recon_client import ReconClient, ReconError
+from worker.recon_client import ReconClient, ReconError, ReconTransport
 from worker.records import WindowPlan
 from worker.report import Counters, write_report
 from worker.run_setup import fingerprint, open_source, recon_command
@@ -92,7 +93,7 @@ class Pipeline:
         detector = YoloDetector.from_settings(session, live)
         sampler = KeyframeSampler(live.keyframe_interval_s, live.min_sharpness, live.dvlt_image_size)
         stage = KeyframeStage(sampler, detector, load_class_map(self.config.class_map), artifacts, self.counters)
-        engine = {"solv3r": "Solv3R", "dvlt": "Deja View"}[live.recon_backend]
+        engine = engine_labels()[live.recon_backend]
         self._status("loading_model", f"loading {engine} on {live.dvlt_device} (first run downloads weights)", True)
         recon = ReconClient(recon_command(self.config, self.live), REPO_ROOT, log)
         try:
@@ -103,7 +104,7 @@ class Pipeline:
             planner = WindowPlanner(
                 live.window_frames, live.window_overlap, live.max_backlog_keyframes, self.config.source_kind == "stream"
             )
-            windows = WindowStage(global_map, planner, run, artifacts, self.channel, self.counters)
+            windows = WindowStage(global_map, planner, run, artifacts, self.channel, self.counters, self.live)
             self._loop(run, recon, stage, windows, planner, global_map)
         finally:
             recon.close(live.stop_timeout_s)
@@ -111,7 +112,7 @@ class Pipeline:
     def _loop(
         self,
         run: RunFolder,
-        recon: ReconClient,
+        recon: ReconTransport,
         stage: KeyframeStage,
         windows: WindowStage,
         planner: WindowPlanner,
@@ -158,7 +159,7 @@ class Pipeline:
         if record is not None:
             windows.log_unplaced(planner.add(record), -1)
 
-    def _submit_step(self, run: RunFolder, recon: ReconClient, planner: WindowPlanner, loop: _LoopState) -> bool:
+    def _submit_step(self, run: RunFolder, recon: ReconTransport, planner: WindowPlanner, loop: _LoopState) -> bool:
         """Submit the next window if one is ready; return False when the run is complete."""
         plan = planner.next_plan(final=loop.ended)
         if plan is None:
@@ -169,7 +170,6 @@ class Pipeline:
         return True
 
     def _after_window(self, global_map: GlobalMap) -> None:
-        """Update state, units and the status text after a window resolved."""
         if global_map.level is not None:
             self.units = global_map.level.units
             self.state = "mapping"

@@ -353,3 +353,43 @@ uses Solv3R's renderer copied into `showcase/render.py` (Apache-2.0, attribution
 with V3R's rescue pins drawn on top. It runs as `python -m showcase` in its own process after the
 mesh (torch stays out of the worker); the film is on request because it takes minutes on a CPU.
 The app's 3D VIEW tab uses a small NumPy renderer in the same style (no torch in the app).
+
+---
+
+## D-021 Depth → Gaussian conversion is deterministic and numpy-only
+
+**Decision:** `core/splats.py` implements depth→Gaussian conversion with no torch and no Blender. Per valid pixel (conf ≥ cut, finite depth > 0, depth ≤ 3× median depth):
+- `mean = level.apply(unproject(depth, K, c2w))` — Solv3R's unproject convention (no half-pixel offset), proved against Memor's integer-pixel-centre convention at runtime (err ≤ 1e-2, `tests/test_splats.py`).
+- `normal_cam = normalize(cross(dP/du, dP/dv))`, flipped to point back at the camera; `n_world = R_c2w @ R_level @ normal_cam`.
+- `spacing = median neighbour distance`; `scale_xy = spacing`, `scale_z = 0.1 × spacing` (surfel).
+- quat = shortest arc +Z→n_world (wxyz).
+- `opacity_logit = logit(clip(0.05 + 0.9 × conf_norm, 0.02, 0.98))`; `sh_dc = RGB2SH(color/255)`, f_rest = 0.
+- Cap/downsample to `splat_max` (seed 0); optional `voxel_m` downsample.
+Writes binary little-endian 3DGS PLY (x,y,z,nx,ny,nz,f_dc_0..2,f_rest_0..44,opacity,scale_0..2,rot_0..3) and `.splat` (32 bytes/point: mean xyz, quat wxyz, scale_xy; scale_z = 0.1 × scale_xy). `worker/splat_writer.py` writes per-window `run/splats/w_XXXX.ply|.splat` and rewrites cumulative `run/splats/scene.ply|.splat` for every accepted gaussian window.
+
+**Reason:** the plan fixes Solv3R geometry + deterministic depth→Gaussian as today's splat source (§2, §5). Numpy-only keeps `core/` importable in both the worker and the test venv (D-011, test_zones). The PLY contract matches Blender ≥ 5.3 native 3DGS import and the .splat 32-byte layout used by native viewers.
+
+---
+
+## D-022 Engine dropdown and release gate (recon_server.registry)
+
+**Decision:** `recon_server/registry.py` holds one row per dropdown entry: `EngineSpec(name, label, checkpoint, build, gate)`. Released entries build their runner lazily (`solv3r`, `dvlt`, `solv3r_points`, `loft`, `memor`); gated entries raise a clear `RunnerError` instead of skipping silently (`release_gate.py`):
+- `worldmirror3`: code/weights not yet released (github.com/Wang-pengfei/WorldMirror-3).
+- `delta3r`: model not yet available (arXiv:2612.31363).
+- `tmr3dgs` (ReMemSplat, cvlab-kaist/ReMemSplat): code Apache-2.0 released, but weights are CC BY-NC 4.0 (non-commercial) and acceptance is not recorded — gated like Memor's FAIR NC.
+
+`server.make_runner`, `--backend` choices and the worker's engine labels all read from `registry`, so adding a model is one row. The dropdown order is solv3r (default), memor (cloud), worldmirror3, tmr3dgs, loft, delta3r, solv3r_points, dvlt.
+
+**Runners (recon_server/, torch zone):** `memor_runner.py` (facebook/memor, GeometryDecoder + Memor trunk, per docs/api.md), `loft_runner.py` (HorizonRobotics/LoFT, checkpoint.pt). `delta3r_runner.py`, `worldmirror_runner.py`, `tmr3dgs_runner.py` are thin release-gated placeholders raising RunnerError with the reason. Every runner keeps the `reconstruct(frame_paths)` NPZ contract (points(S,H,W,3), conf, c2w(S,3,4), colors, depth, K, image_size, patch_size, grid).
+
+**Evidence:** fetched official sources before writing any runner (websearch + raw GitHub/HF reads, recorded in plans/progress.md): Memor docs/api.md (already-verified), LoFT github.com/HorizonRobotics/LoFT README + HF HorizonRobotics/LoFT checkpoint.pt (Apache-2.0), ReMemSplat github.com/cvlab-kaist/ReMemSplat (Apache-2.0 code, CC BY-NC 4.0 weights), WorldMirror-3 github.com/Wang-pengfei/WorldMirror-3 (paper-only, "not yet available"), Delta3R arXiv:2612.31363 (not yet available).
+
+---
+
+## D-023 Cloud client and cloud server endpoints (recon_server.cloud, worker.cloud_client)
+
+**Decision:** `worker/cloud_client.py` implements the `ReconTransport` Protocol over HTTPS to the cloud node. Endpoints match `recon_server/cloud/app.py` (the same server as kaggle/v3r_cloud.ipynb cell 5): `/health`, `/pair`, `/frames` (POST multipart window frames), `/blocks?after=seq` (long-poll, application/octet-stream NPZ with `X-Seq`/`X-Window`/`X-Total`), `/finish`, `/status`. Auth is Bearer token plus optional HMAC-SHA256 with `X-Sig`/`X-Ts`/`X-Nonce` (replay rejected). Errors are actionable `ReconError`s: 401/403 bad token, 410 session expired, 413 upload too large (2 GB cap), 429 rate limit, 5xx node error; unreachable → fatal `ReconError` naming the Settings→Cloud ASK link (§3 manual input 1). `worker/app.py` chooses `CloudReconClient` when `recon_device == "cloud"` and validates the tunnel link with `/status` before starting.
+
+**Server modules:** `recon_server/cloud/{auth,stream,store,app}.py` port faithfully from the notebook: Bearer constant-time compare, HMAC signature + timestamp+nonce replay guard, per-token 240 req/min rate limit, background processor queueing frame batches into NPZ blocks, chunked `/upload` with sha256 resume, `/result/{rid}`, no shell/exec endpoints, binds 127.0.0.1 only, no CORS headers (cross-origin denied by absence).
+
+**Reason:** plan §4.5/§4.6 require the cloud client and server to keep endpoints in sync, tested by `test_cloud_server.py` spawning the real `cloud.app` with a fake adapter and real httpx calls. The no-guesswork rule (§0.6) is satisfied because the notebook is the reference implementation and every endpoint/header is copied verbatim.

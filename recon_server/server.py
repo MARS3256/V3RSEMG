@@ -19,16 +19,19 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import IO
+from typing import IO, cast
 
 import cv2
 import numpy as np
 
-from recon_server.dvlt_runner import DvltRunner, RunnerError
+from recon_server.dvlt_runner import DvltRunner
+from recon_server.errors import RunnerError
+from recon_server.registry import EngineArgs, default_checkpoint
+from recon_server.registry import build as build_engine
+from recon_server.registry import names as engine_names
 from recon_server.solv3r_runner import Solv3RRunner
 
 Runner = DvltRunner | Solv3RRunner
-DEFAULT_CHECKPOINTS = {"solv3r": "jgkwak/solv3r", "dvlt": "nvidia/dvlt"}
 
 _SERVER_ERRORS = (RunnerError, RuntimeError, ValueError, OSError, KeyError)
 
@@ -58,10 +61,14 @@ def main(argv: list[str] | None = None) -> int:
 
 def make_runner(args: argparse.Namespace) -> Runner:
     """Return the runner for the chosen backend (raises RunnerError when it cannot load)."""
-    checkpoint = args.checkpoint or DEFAULT_CHECKPOINTS[args.backend]
-    if args.backend == "solv3r":
-        return Solv3RRunner(args.device, checkpoint, args.image_size, args.preset)
-    return DvltRunner(args.device, checkpoint, args.image_size, args.steps)
+    checkpoint = args.checkpoint or default_checkpoint(args.backend)
+    return cast(
+        Runner,
+        build_engine(
+            args.backend,
+            EngineArgs(args.device, checkpoint, args.image_size, args.steps, args.preset),
+        ),
+    )
 
 
 def _handle(runner: Runner, text: str) -> dict[str, object]:
@@ -144,7 +151,7 @@ def _reply(out: IO[str], payload: dict[str, object]) -> None:
 def _parser() -> argparse.ArgumentParser:
     """Return the argument parser."""
     parser = argparse.ArgumentParser(prog="python -m recon_server", description="3D reconstruction server")
-    parser.add_argument("--backend", default="solv3r", choices=("solv3r", "dvlt"))
+    parser.add_argument("--backend", default="solv3r", choices=engine_names())
     parser.add_argument("--device", default="directml", choices=("directml", "cuda", "cpu"))
     parser.add_argument("--checkpoint", default="", help="HF repo id or local weights (default per backend)")
     parser.add_argument("--image-size", type=int, default=504, help="long side in px, multiple of 14")

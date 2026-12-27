@@ -39,6 +39,13 @@ class AppSettings:
     preset: str = "laptop"
     blender: str = ""
     detector: str = ""
+    recon_device: str = "local"
+    cloud_url: str = ""
+    cloud_token: str = ""
+    cloud_model: str = "solv3r"
+    splat_mode: str = "gaussians"
+    viewer: str = "browser"
+    blender_splat_min: str = "5.3"
 
     @staticmethod
     def load(path: Path) -> AppSettings:
@@ -66,6 +73,19 @@ class AppSettings:
             "compute_backend": "directml" if self.device == "directml" else "cpu_reference",
             "flight_altitude_m": float(self.altitude_m),
             "debug_artifacts": "on",  # boxed keyframes feed the Camera view
+            "recon_device": self.recon_device,
+            "splat_mode": self.splat_mode,
+            "viewer": self.viewer,
+            "blender_splat_min": self.blender_splat_min,
+            **(
+                {
+                    "cloud_url": self.cloud_url,
+                    "cloud_token": self.cloud_token,
+                    "cloud_model": self.cloud_model,
+                }
+                if self.recon_device == "cloud"
+                else {}
+            ),
         }
 
 

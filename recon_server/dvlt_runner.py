@@ -14,12 +14,10 @@ import numpy as np
 from numpy.typing import NDArray
 
 from recon_server.compat import install_flex_attention_shim
+from recon_server.devices import resolve_device
+from recon_server.errors import RunnerError
 
 PATCH_SIZE = 14
-
-
-class RunnerError(RuntimeError):
-    """Raised when the device, the dvlt package or the weights are not usable."""
 
 
 class DvltRunner:
@@ -40,7 +38,7 @@ class DvltRunner:
             ) from exc
         PartialState(cpu=True)  # dvlt's loader logs via accelerate, which needs its state initialised first
         self._torch = torch
-        self.device = _device(device_name)
+        self.device = resolve_device(device_name, "Deja View", "run scripts/setup_windows.ps1 or set device to cpu")
         self.device_label = f"{device_name}:{self.device}"
         self.image_size, self.steps = image_size, steps
         model = DVLT(img_size=image_size, inference_steps=steps)
@@ -79,27 +77,6 @@ class DvltRunner:
         start = time.perf_counter()
         self.reconstruct(frame_paths)
         return (time.perf_counter() - start) * 1000.0
-
-
-def _device(name: str) -> object:
-    """Return the torch device for 'directml' or 'cpu'."""
-    import torch
-
-    if name == "cpu":
-        return torch.device("cpu")
-    if name == "cuda" and torch.cuda.is_available():
-        return torch.device("cuda")
-    if name != "directml":
-        raise RunnerError(f"unknown or unavailable Deja View device: {name}")
-    try:
-        import torch_directml
-    except ImportError as exc:
-        raise RunnerError(
-            "torch-directml is not installed; run scripts/setup_windows.ps1 or set device to cpu"
-        ) from exc
-    if torch_directml.device_count() < 1:
-        raise RunnerError("torch-directml found no DirectX 12 GPU")
-    return torch_directml.device()
 
 
 def _to_cpu(value: object, torch: object) -> object:

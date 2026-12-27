@@ -21,9 +21,27 @@ import shutil
 from pathlib import Path
 
 RESCUE_CLASSES = [
-    "person", "child", "pedestrian", "dog", "cat", "cow", "goat", "sheep", "horse", "buffalo", "chicken", "duck", "bird",
-    "tree", "palm tree", "boat", "car", "truck", "motorcycle", "bicycle",
-]  # fmt: skip
+    "person",
+    "child",
+    "pedestrian",
+    "dog",
+    "cat",
+    "cow",
+    "goat",
+    "sheep",
+    "horse",
+    "buffalo",
+    "chicken",
+    "duck",
+    "bird",
+    "tree",
+    "palm tree",
+    "boat",
+    "car",
+    "truck",
+    "motorcycle",
+    "bicycle",
+]
 IMAGE_SIZE = 640
 
 

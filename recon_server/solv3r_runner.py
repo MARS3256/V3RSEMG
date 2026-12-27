@@ -21,7 +21,8 @@ import numpy as np
 from numpy.typing import NDArray
 
 from recon_server.compat import install_solv3r_directml_patch
-from recon_server.dvlt_runner import RunnerError
+from recon_server.devices import resolve_device
+from recon_server.errors import RunnerError
 
 PATCH_SIZE = 14
 _KEEP_ANSWERS = 64  # answered frames kept for windows that repeat them as overlap
@@ -44,7 +45,7 @@ class Solv3RRunner:
         if preset not in PRESETS:
             raise RunnerError(f"unknown Solv3R preset {preset!r}; use one of {sorted(PRESETS)}")
         self._torch = torch
-        self.device = _device(device_name)
+        self.device = resolve_device(device_name, "Solv3R", "run 1_SETUP.bat or set the device to CPU")
         self.device_label = f"solv3r-{preset}:{device_name}:{self.device}"
         self.image_size, self.preset = image_size, preset
         try:
@@ -154,24 +155,3 @@ def _stack(answers: list[dict[str, NDArray]], image_size: int) -> dict[str, NDAr
     out["patch_size"] = np.array(PATCH_SIZE)
     out["grid"] = np.array("stretch")
     return out
-
-
-def _device(name: str) -> object:
-    """Return the torch device for 'directml', 'cuda' or 'cpu'."""
-    import torch
-
-    if name == "cpu":
-        return torch.device("cpu")
-    if name == "cuda":
-        if not torch.cuda.is_available():
-            raise RunnerError("CUDA requested but no NVIDIA GPU is available to torch")
-        return torch.device("cuda")
-    if name != "directml":
-        raise RunnerError(f"unknown device: {name}")
-    try:
-        import torch_directml
-    except ImportError as exc:
-        raise RunnerError("torch-directml is not installed; run 1_SETUP.bat or set the device to CPU") from exc
-    if torch_directml.device_count() < 1:
-        raise RunnerError("torch-directml found no DirectX 12 GPU")
-    return torch_directml.device()

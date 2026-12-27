@@ -22,6 +22,11 @@ class LiveSettings:
     recon_backend: str
     solv3r_preset: str
     solv3r_checkpoint: str
+    recon_device: str
+    cloud_url: str
+    cloud_token: str
+    cloud_model: str
+    cloud_timeout_s: float
     build_mesh: str
     mesh_voxel_ratio: float
     mesh_face_budget: int
@@ -29,6 +34,11 @@ class LiveSettings:
     dvlt_steps: int
     dvlt_device: str
     dvlt_checkpoint: str
+    splat_mode: str
+    splat_max: int
+    splat_voxel: float
+    viewer: str
+    blender_splat_min: str
     detector_input_size: int
     detector_conf: float
     detector_iou: float

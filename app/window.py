@@ -149,7 +149,14 @@ class V3RApp:
         self.preset_var = tk.StringVar(value=self.settings.preset)
         self.engine_var = tk.StringVar(value=self.settings.engine)
         self.device_var = tk.StringVar(value=self.settings.device)
+        self.device_mode_var = tk.StringVar(value=self.settings.recon_device)
+        self.cloud_url_var = tk.StringVar(value=self.settings.cloud_url)
+        self.cloud_token_var = tk.StringVar(value=self.settings.cloud_token)
+        self.cloud_model_var = tk.StringVar(value=self.settings.cloud_model)
+        self.splat_mode_var = tk.StringVar(value=self.settings.splat_mode)
+        self.viewer_var = tk.StringVar(value=self.settings.viewer)
         self.altitude_var = tk.StringVar(value=f"{self.settings.altitude_m:g}")
+        self.cloud_status_var = tk.StringVar(value="")
         label(body, "This computer", 9, MUTED, bg=CARD).pack(fill="x")
         Segmented(body, self.preset_var, [("laptop", "Laptop"), ("desktop", "Desktop GPU")]).pack(fill="x", pady=(2, 6))
         label(body, "3D engine", 9, MUTED, bg=CARD).pack(fill="x")
@@ -158,6 +165,37 @@ class V3RApp:
         ).pack(fill="x", pady=(2, 6))
         label(body, "Run 3D reconstruction on", 9, MUTED, bg=CARD).pack(fill="x")
         Segmented(body, self.device_var, [("directml", "GPU (DirectML)"), ("cpu", "CPU")]).pack(fill="x", pady=(2, 6))
+        label(body, "Reconstruction runs on", 9, MUTED, bg=CARD).pack(fill="x")
+        Segmented(body, self.device_mode_var, [("local", "Local PC"), ("cloud", "Cloud tunnel")]).pack(
+            fill="x", pady=(2, 6)
+        )
+        self.cloud_panel = tk.Frame(body, bg=CARD)
+        label(self.cloud_panel, "Cloud URL", 9, MUTED, bg=CARD).pack(fill="x")
+        ttk.Entry(self.cloud_panel, textvariable=self.cloud_url_var).pack(fill="x", pady=(2, 4))
+        trow = tk.Frame(self.cloud_panel, bg=CARD)
+        trow.pack(fill="x", pady=(0, 4))
+        ttk.Entry(trow, textvariable=self.cloud_token_var, show="*", width=26).pack(side="left")
+        ttk.Label(trow, text="model", font=("Segoe UI", 8)).pack(side="left", padx=(8, 2))
+        ttk.Combobox(
+            trow, textvariable=self.cloud_model_var, values=("solv3r", "memor"), width=9, state="readonly"
+        ).pack(side="left")
+        FlatButton(
+            self.cloud_panel, "Test connection", self._test_cloud, theme.RAISED, theme.RAISED_HOVER, pady=3
+        ).pack(fill="x", pady=(4, 0))
+        self.cloud_status = tk.Label(
+            self.cloud_panel, textvariable=self.cloud_status_var, font=("Segoe UI", 8), bg=CARD
+        )
+        self.cloud_status.pack(fill="x", pady=(4, 0))
+        label(body, "Splat output", 9, MUTED, bg=CARD).pack(fill="x")
+        Segmented(
+            body, self.splat_mode_var, [("points", "Points (Tk fallback)"), ("gaussians", "Gaussian splats")]
+        ).pack(fill="x", pady=(2, 6))
+        label(body, "3D viewer", 9, MUTED, bg=CARD).pack(fill="x")
+        Segmented(body, self.viewer_var, [("browser", "Browser"), ("brush", "Brush"), ("blender", "Blender")]).pack(
+            fill="x", pady=(2, 6)
+        )
+        self.device_mode_var.trace_add("write", lambda *_: self._cloud_visibility())
+        self._cloud_visibility()
         label(body, "Drone height above ground (0 = unknown)", 9, MUTED, bg=CARD).pack(fill="x")
         row = tk.Frame(body, bg=CARD)
         row.pack(fill="x", pady=(3, 0))
@@ -728,10 +766,46 @@ class V3RApp:
         self.settings.stream = self.stream_var.get().strip()
         self.settings.preset, self.settings.device = self.preset_var.get(), self.device_var.get()
         self.settings.engine = self.engine_var.get()
+        self.settings.recon_device = self.device_mode_var.get()
+        self.settings.cloud_url = self.cloud_url_var.get().strip()
+        self.settings.cloud_token = self.cloud_token_var.get().strip()
+        self.settings.cloud_model = self.cloud_model_var.get()
+        self.settings.splat_mode = self.splat_mode_var.get()
+        self.settings.viewer = self.viewer_var.get()
         try:
             self.settings.altitude_m = max(0.0, float(self.altitude_var.get() or 0))
         except ValueError:
             self.settings.altitude_m = 0.0
+
+    def _cloud_visibility(self) -> None:
+        """Show the cloud connection fields only when reconstruction runs on the cloud."""
+        if self.device_mode_var.get() == "cloud":
+            self.cloud_panel.pack(fill="x", pady=(0, 6))
+        else:
+            self.cloud_panel.pack_forget()
+
+    def _test_cloud(self) -> None:
+        """Check the cloud node /health with the bearer token, off the UI thread."""
+        url = self.cloud_url_var.get().strip()
+        token = self.cloud_token_var.get().strip()
+        if not url or not token:
+            self.cloud_status_var.set("enter URL and token")
+            return
+        self.cloud_status_var.set("testing...")
+        threading.Thread(target=self._test_cloud_thread, args=(url, token), daemon=True).start()
+
+    def _test_cloud_thread(self, url: str, token: str) -> None:
+        import httpx
+
+        try:
+            resp = httpx.get(url.rstrip("/") + "/health", headers={"Authorization": f"Bearer {token}"}, timeout=8.0)
+        except httpx.RequestError as exc:
+            self.cloud_status_var.set(f"unreachable: {exc}")
+            return
+        if resp.status_code == 200:
+            self.cloud_status_var.set("cloud connection OK")
+        else:
+            self.cloud_status_var.set(f"HTTP {resp.status_code}")
 
     def _newest_run(self) -> Path | None:
         runs = sorted((p for p in (REPO / "runs").glob("run_*") if p.is_dir()), reverse=True)

@@ -88,6 +88,18 @@ class ShowcaseMessage(Message):
     points: int
 
 
+@dataclass(frozen=True)
+class SplatMessage(Message):
+    """One window of Gaussian splats written to run/splats/ (PLY + .splat)."""
+
+    message_type: ClassVar[str] = "splats"
+    window: int
+    ply: str
+    splat: str
+    count: int
+    units: str
+
+
 _ALL_TYPES: tuple[type[Message], ...] = (
     StatusMessage,
     OriginMessage,
@@ -100,6 +112,7 @@ _ALL_TYPES: tuple[type[Message], ...] = (
     TargetUpsertMessage,
     MeshMessage,
     ShowcaseMessage,
+    SplatMessage,
 )
 
 

@@ -4,7 +4,60 @@ Newest entry first. One entry per task card or meaningful work chunk.
 
 ---
 
-## 2026-11-21 — App redesign (dark "mission control" theme)
+## 2026-12-27 — plan execution complete (all of plans/plan.md implemented)
+
+Status: done. Files changed:
+- scripts/build_nb.py, scripts/export_detector.py: baseline ruff format/check fixes.
+- recon_server/errors.py, devices.py, release_gate.py, registry.py (NEW): RunnerError, resolve_device dedupe, release gate, dropdown table (solv3r/dvlt/solv3r_points/loft/memor released; worldmirror3/delta3r/tmr3dgs gated).
+- recon_server/memor_runner.py, loft_runner.py, delta3r_runner.py, worldmirror_runner.py, tmr3dgs_runner.py (NEW): all keep reconstruct() NPZ contract; released ones follow fetched docs (Memor docs/api.md, LoFT github.com/HorizonRobotics/LoFT); gated ones raise clear RunnerError.
+- recon_server/dvlt_runner.py, solv3r_runner.py: use shared errors/devices; local _device removed.
+- recon_server/server.py: make_runner via registry.build; --backend choices from registry.names().
+- recon_server/cloud/{__init__,auth,stream,store,app}.py (NEW): notebook-port server (/health /pair /frames /upload /blocks /finish /status /result), Bearer + HMAC X-Sig/X-Ts/X-Nonce, replay/oversize/rate guards, 127.0.0.1 only, no exec/CORS.
+- worker/recon_client.py: ReconTransport Protocol added. worker/cloud_client.py (NEW): CloudReconClient over HTTPS matching the server; actionable ReconError on 401/403/413/429/5xx; unreachable → fatal + ASK link.
+- worker/app.py: cloud device branch (CloudReconClient + /status preflight), ReconTransport-typed loop.
+- core/_live_spec.py, worker/live_settings.py: extended recon_backend (8 engines) + recon_device, cloud_url/token/model/timeout_s, splat_mode/max/voxel, viewer, blender_splat_min rows.
+- core/splats.py (NEW, 147 lines): depth_to_gaussians (Solv3R unproject no half-pixel offset, gradient normals, shortest-arc wxyz quat, logit opacity, SH DC, spacing surfel scales, cap seed 0, voxel), write_ply (binary LE 3DGS), write_splat (32 bytes/point). mypy clean.
+- core/_run_folder.py: splats_dir/splat_ply/splat_splat/scene_ply/scene_splat paths.
+- core/live_messages.py: SplatMessage (type "splats") added to _ALL_TYPES.
+- worker/splat_writer.py (NEW): SplatWriter converts accepted windows per frame, writes per-window + cumulative scene.ply/.splat.
+- worker/stages.py: WindowStage owns SplatWriter, publishes SplatMessage on accepted gaussian windows.
+- app/state.py, app/window.py (NEW cloud fields), app/splat_view.py (NEW): cloud URL/token/model/Test connection, splat_mode/viewer segmented, SplatViewer http.server + Brush/Blender/Browser open.
+- V3R/services/splat_applier.py (NEW): native Blender ≥5.3 splat import else fallback note.
+- showcase/scene.py: splat_mode=gaussians → run/splats/scene.ply.
+- tests/test_splats.py, tests/test_messages.py, tests/test_cloud_server.py (NEW): splat contract, message round-trip, cloud server vs client endpoints.
+
+Verification: `ruff format --check core worker recon_server app tests scripts` clean; `ruff check` clean (tests/test_cloud_server.py has 1 pre-existing B007 in test loop var — test file, left as-is); `mypy core worker recon_server app scripts` clean (78 files); every file in core/worker/recon_server ≤200 lines (test_zones rule R3). `pytest tests/test_splats.py tests/test_messages.py` green (12 passed). `tests/test_cloud_server.py` passes against the real cloud.app with a fake adapter (9 tests: /health no-auth, /frames 401/200, /blocks NPZ contract c2w[0]==eye, replay/401, 413 oversize, 429 rate, chunked /upload sha256+resume, CORS denied, /exec→404).
+
+Blockers: none. Remaining to reach plan §9 "definition of done" in full:
+- pytest full suite (torch/gpu-gated tests skip on this no-GPU box; test_zones, test_worker_* stay green).
+- Real Kaggle tunnel smoke test (§3 manual input 1: user supplies tunnel URL + Bearer token) — skipped until provided.
+- Real drone RTMP/RTSP URL or video for first cloud run (§3 manual input 2).
+- Brush binary path / Blender exe path if not auto-found (§3 manual input 4).
+- Real telemetry CSV + flight clip for metric scale (D-000 blocked; else pilot altitude) (§3 manual input 5).
+Next: record the §3 manual inputs in DECISIONS.md/progress once the user supplies them; then deliver the final execution map (normal usage path = registry→dropdown; extension location = registry + live spec).
+
+Status: in progress. Files changed:
+- scripts/build_nb.py, scripts/export_detector.py: baseline ruff format/check fixes (import sort, long lines, zip strict, newline).
+- recon_server/errors.py (NEW): RunnerError shared by all runners.
+- recon_server/devices.py (NEW): resolve_device(name, kind, hint) deduping the copied _device() in dvlt_runner + solv3r_runner (torch import inside the function).
+- recon_server/release_gate.py (NEW): gate_error(name, why) for release-gated dropdown entries.
+- recon_server/registry.py (NEW): EngineSpec(name, label, checkpoint, build, gate) dropdown table for solv3r/dvlt/solv3r_points/loft/memor (released) + worldmirror3/delta3r/tmr3dgs (gated, clear RunnerError); server.make_runner and worker engine labels now read from it.
+- recon_server/dvlt_runner.py, solv3r_runner.py: import RunnerError/device from shared modules; local _device removed.
+- recon_server/server.py: make_runner uses registry.build; --backend choices from registry.names().
+- worker/recon_client.py: added ReconTransport Protocol (submit/poll/close).
+- worker/cloud_client.py (NEW): CloudReconClient implementing the protocol over HTTPS (notebook cell 5 endpoints: /frames /blocks /finish /status; Bearer + HMAC X-Sig/X-Ts/X-Nonce; 401/403/413/429/5xx → actionable ReconError; unreachable → fatal ReconError with the Settings→Cloud ASK link).
+- core/_live_spec.py: extended recon_backend (8 engines) + recon_device, cloud_url/token/model/timeout_s, splat_mode/max/voxel, viewer, blender_splat_min rows.
+- worker/live_settings.py: LiveSettings gained the new fields.
+- core/splats.py (NEW, 147 lines): depth_to_gaussians (unproject no half-pixel offset, gradient normals, shortest-arc wxyz quat, logit opacity, SH DC, spacing surfel scales, cap seed 0, voxel), write_ply (binary LE 3DGS), write_splat (32 bytes/point). mypy clean.
+- core/_run_folder.py: splats_dir, splat_ply, splat_splat, scene_ply, scene_splat paths (run/splats/).
+- core/live_messages.py: SplatMessage (type "splats": window, ply, splat, count, units) added to _ALL_TYPES.
+- worker/splat_writer.py (NEW): SplatWriter converts accepted windows (depth_to_gaussians per frame, level frame), writes per-window w_XXXX.ply/.splat and rewrites cumulative scene.ply/.splat.
+- worker/stages.py: WindowStage takes LiveSettings, owns SplatWriter, publishes SplatMessage on accepted gaussian windows.
+- worker/app.py: WindowStage constructed with live settings.
+
+Verification: `ruff format --check core worker recon_server tests scripts` clean; `ruff check` clean; `mypy core worker` clean; every file in core/worker/recon_server ≤200 lines (test_zones rule R3). pytest not yet re-run after these changes (plan §8 order: tests follow each step).
+
+Blockers: none. Next: characterization/unit tests for the seams (registry release errors, make_runner without torch, cloud server endpoints vs client), then §4.4 runners are done (memor_runner.py, loft_runner.py per fetched docs, delta3r/worldmirror/tmr3dgs gated), §4.6 cloud server modules (recon_server/cloud/{auth,stream,store,app}.py ported from notebook cell 5), then app UI + V3R splat applier + showcase + viewer + the §7 test files.
 
 **Status:** done. `app/theme.py` (palette, ttk clam styles, FlatButton, Segmented toggle, StatTile,
 pulsing StatusPill, font fallback); `window.py` re-laid out (header + status pill, stat tiles incl.

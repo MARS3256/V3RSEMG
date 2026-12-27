@@ -13,11 +13,19 @@ import subprocess
 import threading
 import time
 from pathlib import Path
-from typing import IO
+from typing import IO, Protocol
 
 
 class ReconError(RuntimeError):
     """Raised when the reconstruction server fails to start, crashes or reports an error."""
+
+
+class ReconTransport(Protocol):
+    """One window of frames in; one typed reply dict out. Local subprocess and cloud both implement this."""
+
+    def submit(self, window: int, frames: list[str], out_path: str) -> None: ...
+    def poll(self, timeout_s: float = 0.0) -> dict[str, object] | None: ...
+    def close(self, timeout_s: float) -> None: ...
 
 
 class ReconClient:

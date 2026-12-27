@@ -1,8 +1,4 @@
-"""Run-folder paths and creation for one V3R run (plan 5.1).
-
-This module is a private helper of core/debugio.py: it is the only place that builds
-run-folder paths. It does NOT write artifacts, run the pipeline, or import bpy.
-"""
+"""Run-folder paths for one V3R run; the only place that builds run-folder paths."""
 
 from __future__ import annotations
 
@@ -43,27 +39,21 @@ class RunFolder:
     root: Path
 
     def telemetry_csv(self) -> Path:
-        """Return the telemetry CSV path."""
         return self.root / "telemetry.csv"
 
     def skipped_csv(self) -> Path:
-        """Return the skipped-frames CSV path."""
         return self.root / "ingest" / "skipped.csv"
 
     def depth_stats_csv(self) -> Path:
-        """Return the depth stats CSV path."""
         return self.root / "depth" / "stats.csv"
 
     def diff_metrics_csv(self) -> Path:
-        """Return the frame-diff metrics CSV path."""
         return self.root / "diff" / "metrics.csv"
 
     def detections_csv(self) -> Path:
-        """Return the detection results CSV path."""
         return self.root / "detect" / "detections.csv"
 
     def keyframe_jpg(self, index: int) -> Path:
-        """Return the keyframe JPEG path for one frame index."""
         return self.root / "ingest" / "keyframes" / _frame_name(index, "jpg")
 
     def depth_raw_npz(self, index: int) -> Path:
@@ -117,6 +107,28 @@ class RunFolder:
     def cloud_npz(self, window: int) -> Path:
         """Return the aligned point-cloud NPZ path Blender loads for one window."""
         return self.root / "cloud" / f"window_{window:04d}.npz"
+
+    def splats_dir(self) -> Path:
+        """Create and return the folder holding Gaussian splats for this run."""
+        directory = self.root / "splats"
+        directory.mkdir(parents=True, exist_ok=True)
+        return directory
+
+    def splat_ply(self, window: int) -> Path:
+        """Return the 3DGS PLY path for one window's splats."""
+        return self.splats_dir() / f"w_{window:04d}.ply"
+
+    def splat_splat(self, window: int) -> Path:
+        """Return the .splat path for one window's splats (32 bytes per point)."""
+        return self.splats_dir() / f"w_{window:04d}.splat"
+
+    def scene_ply(self) -> Path:
+        """Return the cumulative 3DGS PLY path (all windows so far)."""
+        return self.splats_dir() / "scene.ply"
+
+    def scene_splat(self) -> Path:
+        """Return the cumulative .splat path (all windows so far)."""
+        return self.splats_dir() / "scene.splat"
 
     def window_ply(self, window: int) -> Path:
         """Return the aligned point-cloud PLY path for one window."""
