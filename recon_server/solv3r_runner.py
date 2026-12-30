@@ -20,7 +20,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from recon_server.compat import install_solv3r_directml_patch
+from recon_server.compat import install_solv3r_directml_patch, install_solv3r_old_gpu_patch
 from recon_server.devices import resolve_device
 from recon_server.errors import RunnerError
 
@@ -42,6 +42,8 @@ class Solv3RRunner:
         except ImportError as exc:
             raise RunnerError(f"Solv3R is not installed in this environment: {exc} (run 1_SETUP.bat)") from exc
         install_solv3r_directml_patch()
+        if device_name == "cuda":
+            install_solv3r_old_gpu_patch(torch)
         if preset not in PRESETS:
             raise RunnerError(f"unknown Solv3R preset {preset!r}; use one of {sorted(PRESETS)}")
         self._torch = torch

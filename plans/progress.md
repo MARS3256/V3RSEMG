@@ -4,6 +4,15 @@ Newest entry first. One entry per task card or meaningful work chunk.
 
 ---
 
+## 2026-12-30 — Cloud notebook on Colab: Python 3.13 and T4 precision
+
+Status: done in tests; still needs a real T4 run. Files changed: scripts/build_nb.py, kaggle/v3r-cloud.ipynb,
+recon_server/compat.py, recon_server/solv3r_runner.py, tests/test_solv3r_runner.py, docs/DECISIONS.md (D-025).
+Verification: runner, mesher, showcase, worker and cloud tests pass on Python 3.13.18; ruff clean.
+Next step: run the notebook on a Colab T4 with a 30-60 s clip.
+
+---
+
 ## 2026-12-30 — Cloud full run: upload the video once, run V3R on the cloud GPU, download the run
 
 Status: done (needs a real Kaggle/Colab GPU run to confirm speed). Files changed:

@@ -8,9 +8,11 @@ import succeed and fails loudly if the function is ever called. This module does
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
 import sys
 import types
+from typing import Any
 
 
 def install_flex_attention_shim() -> bool:
@@ -62,4 +64,19 @@ def install_solv3r_directml_patch() -> bool:
     view_tokens._v3r_patched = True  # type: ignore[attr-defined]
     view_tokens._v3r_original = Solv3RNetwork.view_tokens  # type: ignore[attr-defined]
     Solv3RNetwork.view_tokens = view_tokens  # type: ignore[method-assign]
+    return True
+
+
+def install_solv3r_old_gpu_patch(torch: Any) -> bool:
+    """Run Solv3R in float32 on NVIDIA GPUs without native bfloat16 (T4, P100); True when applied.
+
+    Solv3R always autocasts to bfloat16. Before Ampere (compute capability 8) that is only emulated.
+    """
+    if not torch.cuda.is_available() or torch.cuda.get_device_capability()[0] >= 8:
+        return False
+    import solv3r.model
+    import solv3r.streaming
+
+    for module in (solv3r.model, solv3r.streaming):
+        module.autocast = contextlib.nullcontext
     return True

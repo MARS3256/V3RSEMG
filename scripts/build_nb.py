@@ -40,9 +40,12 @@ Live streams use the relay mode: the PC decodes the stream and sends frame windo
 needs the Bearer token printed in Cell 6. There are no shell/exec endpoints.
 """
 
-PYTHON = """# --- Cell 0: check the runtime (Solv3R needs Python 3.11 or 3.12, and a CUDA GPU) ---
+PYTHON = """# --- Cell 0: check the runtime (tested on Python 3.11 to 3.13; needs a CUDA GPU) ---
 import os, shutil, subprocess, sys
-assert sys.version_info[:2] in ((3, 11), (3, 12)), f"Python {sys.version.split()[0]}: Solv3R needs 3.11 or 3.12"
+if sys.version_info < (3, 11):
+    raise SystemExit(f"Python {sys.version.split()[0]} is too old: pick a runtime with Python 3.11 or newer")
+if sys.version_info >= (3, 14):
+    print("note: V3R was tested on Python 3.11 to 3.13; on this newer version a package may be missing")
 gpu = shutil.which("nvidia-smi")
 if gpu is None:
     raise SystemExit("No GPU: Kaggle -> Settings -> Accelerator GPU T4;  Colab -> Runtime -> Change runtime type -> T4 GPU")
@@ -77,11 +80,12 @@ os.chdir(REPO_DIR)
 sys.path.insert(0, REPO_DIR)
 pip = f"{sys.executable} -m pip install -q"
 # The worker, mesher and showcase (same packages as 1_SETUP.bat, with CUDA instead of DirectML).
-sh(f'{pip} fastapi "uvicorn[standard]" python-multipart httpx requests opencv-python-headless scipy pillow '
+sh(f'{pip} fastapi "uvicorn[standard]" python-multipart httpx requests "opencv-python-headless<5" scipy pillow '
    'open3d huggingface_hub safetensors einops')
 sh(f"{pip} onnxruntime-gpu || {pip} onnxruntime")      # detection: CUDA when it loads, CPU otherwise
-# Solv3R pins its own torch; --no-deps keeps the notebook's CUDA torch (as the Windows setup does).
-sh(f"{pip} --no-deps git+https://github.com/ubc-vision/solv3r.git")
+# --no-deps keeps the notebook's CUDA torch. Solv3R's package file says Python <3.13, but its code and
+# our runner tests pass on 3.13 (Colab's version), so that label is ignored.
+sh(f"{pip} --no-deps --ignore-requires-python git+https://github.com/ubc-vision/solv3r.git")
 if MODEL == "memor":
     sh(f'{pip} "git+https://github.com/facebookresearch/memor.git#egg=memor[demo]"')
     token = HF_TOKEN

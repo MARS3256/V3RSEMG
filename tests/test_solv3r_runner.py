@@ -83,3 +83,23 @@ def test_directml_safe_view_tokens_match_the_original() -> None:
         expected = {(s, r): original(net, s, r) for s in (1, 2, 5) for r in (True, False)}
         for (s, r), value in expected.items():
             assert torch.equal(net.view_tokens(s, r), value), (s, r)
+
+
+@pytest.mark.parametrize(("capability", "patched"), [((7, 5), True), ((8, 6), False)])
+def test_old_gpus_run_solv3r_in_float32(monkeypatch: pytest.MonkeyPatch, capability, patched) -> None:  # type: ignore[no-untyped-def]
+    """T4 (7.5) has no native bfloat16, so autocast is switched off there; newer GPUs keep it."""
+    import contextlib
+
+    import solv3r.model
+    import solv3r.streaming
+
+    from recon_server.compat import install_solv3r_old_gpu_patch
+
+    before = solv3r.model.autocast
+    for module in (solv3r.model, solv3r.streaming):
+        monkeypatch.setattr(module, "autocast", before)  # restored after the test
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.cuda, "get_device_capability", lambda: capability)
+    assert install_solv3r_old_gpu_patch(torch) is patched
+    want = contextlib.nullcontext if patched else before
+    assert solv3r.model.autocast is want and solv3r.streaming.autocast is want

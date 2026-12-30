@@ -421,3 +421,13 @@ inline copy, works on Kaggle and Colab, and clones `v3r-4`.
 **Test:** `tests/test_cloud_full_run.py` runs the PC worker in cloud mode against the real cloud app
 on 127.0.0.1 whose worker uses the fake recon server; targets land within 1 m (as locally) and
 every path the app receives exists on the PC.
+
+## D-025 Cloud notebook accepts Python 3.13; Solv3R runs in float32 on GPUs without native bfloat16
+
+**Problem:** Colab now ships Python 3.13, and Solv3R's package metadata says `<3.13`. Also, a T4 or
+P100 only emulates bfloat16, which Solv3R always autocasts to; the workaround existed only in the
+notebook's stream adapter, not in the full run's recon server.
+
+**Decision:** the notebook installs Solv3R with `--ignore-requires-python` (runner, mesher, showcase,
+worker and cloud tests pass on 3.13.18 with torch 2.16 and open3d 0.20) and pins OpenCV below 5, as
+the Windows setup does. `install_solv3r_old_gpu_patch` turns autocast off below compute capability 8.
