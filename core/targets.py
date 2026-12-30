@@ -16,6 +16,9 @@ import numpy as np
 MOVING = ("human", "animal", "vehicle", "boat")  # categories that may be followed as they move
 MAX_GAP_S = 3.0  # follow a mover only this long after it was last seen
 REACH_RATIO = 3.0  # without a metric scale: reach in merge radii
+RANGE_ERROR = 0.15  # one camera sees direction well but distance poorly: extra reach along the view ray
+SAME_LOOK = 0.84  # colour similarity below this: not the same mover (same person 0.86-1.0 on disaster.mp4)
+CONFIRM_SIGHTINGS, CONFIRM_CONFIDENCE = 2, 0.6  # a target seen once with less confidence is only "possible"
 WALK_SPEED_M_S = 2.0  # with a metric scale: reach grows with the time since the last sighting
 
 
@@ -33,6 +36,8 @@ class Sighting:
     t_s: float
     frame_index: int
     snapshot: str
+    camera: tuple[float, float] | None = None  # where the camera was, for the view-ray reach
+    look: tuple[float, ...] = ()  # colour signature (unit length); empty = unknown
 
 
 @dataclass(frozen=True)
@@ -52,6 +57,12 @@ class Target:
     last_t_s: float
     snapshot: str
     weight: float
+    look: tuple[float, ...] = ()  # of the latest sighting
+
+    @property
+    def confirmed(self) -> bool:
+        """Seen in two frames, or once with good confidence."""
+        return self.sightings >= CONFIRM_SIGHTINGS or self.confidence >= CONFIRM_CONFIDENCE
 
 
 class TargetTracker:
@@ -77,12 +88,12 @@ class TargetTracker:
         """Match all sightings of one frame together; return the target of each, in the same order."""
         known = dict(self._targets)
         chosen: dict[int, int] = {}  # sighting index -> target id
-        for reach in (self._near, self._moved):
+        for match in (self._near, self._moved):
             pairs = [
-                (distance, index, tid)
+                (_distance(target, sighting), index, tid)
                 for index, sighting in enumerate(sightings)
                 for tid, target in known.items()
-                if (distance := _distance(target, sighting)) <= reach(target, sighting)
+                if match(target, sighting)
             ]
             for _, index, tid in sorted(pairs):
                 if index not in chosen and tid not in chosen.values():
@@ -98,22 +109,32 @@ class TargetTracker:
             chosen[index] = tid
         return [self._targets[chosen[index]] for index in range(len(sightings))]
 
-    def _near(self, target: Target, sighting: Sighting) -> float:
-        """The merge radius (same place, any time)."""
-        return self.merge_radius if target.category == sighting.category else -1.0
+    def _near(self, target: Target, sighting: Sighting) -> bool:
+        """Same category within the merge radius (same place, any time)."""
+        return target.category == sighting.category and _distance(target, sighting) <= self.merge_radius
 
-    def _moved(self, target: Target, sighting: Sighting) -> float:
-        """How far a mover seen moments ago may have gone; -1 when the target cannot be followed."""
+    def _moved(self, target: Target, sighting: Sighting) -> bool:
+        """A mover seen moments ago that can have got here, allowing for distance error along the view ray."""
         gap = abs(sighting.t_s - target.last_t_s)
         if target.category != sighting.category or target.category not in MOVING or not 0.0 < gap <= MAX_GAP_S:
-            return -1.0
-        return self.merge_radius + WALK_SPEED_M_S * gap if self.metric else REACH_RATIO * self.merge_radius
+            return False
+        if target.look and sighting.look and float(np.dot(target.look, sighting.look)) < SAME_LOOK:
+            return False
+        reach = self.merge_radius + WALK_SPEED_M_S * gap if self.metric else REACH_RATIO * self.merge_radius
+        if sighting.camera is None:
+            return _distance(target, sighting) <= reach
+        ray = np.array([sighting.x, sighting.y]) - sighting.camera
+        length = float(np.linalg.norm(ray))
+        step = np.array([target.x - sighting.x, target.y - sighting.y])
+        along = abs(float(step @ ray)) / max(length, 1e-9)
+        across = float(np.sqrt(max(float(step @ step) - along**2, 0.0)))
+        return float(np.hypot(across / reach, along / (reach + RANGE_ERROR * length))) <= 1.0 if reach > 0 else False
 
     def _same_box(self, sighting: Sighting, labels: dict[int, set[str]]) -> int | None:
         """A target already seen in this frame under another label at the same place ('child' on 'person')."""
         for tid, seen in labels.items():
             target = self._targets[tid]
-            if sighting.label not in seen and _distance(target, sighting) <= self._near(target, sighting):
+            if sighting.label not in seen and self._near(target, sighting):
                 return tid
         return None
 
@@ -126,7 +147,7 @@ def _distance(target: Target, sighting: Sighting) -> float:
 def _new(target_id: int, s: Sighting) -> Target:
     """Return a new target from its first sighting."""
     return Target(target_id, s.category, s.label, s.confidence, s.x, s.y, s.z, s.extent, 1, s.t_s, s.t_s,
-                  s.snapshot, s.confidence)  # fmt: skip
+                  s.snapshot, s.confidence, s.look)  # fmt: skip
 
 
 def _merge(target: Target, sighting: Sighting, radius: float) -> Target:
@@ -149,4 +170,5 @@ def _merge(target: Target, sighting: Sighting, radius: float) -> Target:
         first_t_s=min(target.first_t_s, sighting.t_s),
         last_t_s=max(target.last_t_s, sighting.t_s),
         weight=total,
+        look=sighting.look or target.look,
     )

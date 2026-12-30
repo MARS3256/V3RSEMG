@@ -69,8 +69,10 @@ def write_report(
 
 def _people_line(detections: Path, targets: list[Target]) -> list[str]:
     """People as one id each, plus the most seen in one frame (there are at least that many)."""
-    people = {str(t.target_id) for t in targets if t.category == "human"}
-    if not people or not detections.exists():
+    humans = [t for t in targets if t.category == "human"]
+    people = {str(t.target_id) for t in humans if t.confirmed}
+    possible = [str(t.target_id) for t in humans if not t.confirmed]
+    if not humans or not detections.exists():
         return []
     frames: dict[str, set[str]] = {}
     with detections.open(encoding="utf-8") as handle:
@@ -78,8 +80,11 @@ def _people_line(detections: Path, targets: list[Target]) -> list[str]:
             if row["target_id"] in people:
                 frames.setdefault(row["frame_index"], set()).add(row["target_id"])
     most = max((len(ids) for ids in frames.values()), default=0)
-    return [f"**People: {len(people)}** (one id per person; most in a single frame: {most}). "
-            "x, y, z is where each was last seen.", ""]  # fmt: skip
+    line = f"**People: {len(people)}** (one id per person; most in a single frame: {most})"
+    if possible:
+        line += f" + {len(possible)} possible = up to {len(people) + len(possible)}"
+        line += f" (possible: seen once with low confidence, please check id {', '.join(possible)})"
+    return [line + ". x, y, z is where each was last seen.", ""]
 
 
 def _window_summary(path: Path) -> list[str]:

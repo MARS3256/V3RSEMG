@@ -94,7 +94,7 @@ class GlobalMap:
         level = self.level
         assert level is not None
         cloud, colors = self._cloud(world, recon, plan.new_from)
-        placed = self._place(plan, recon, world)
+        placed = self._place(plan, recon, world, centres)
         self._remember_tail(plan, world, recon, centres)
         cameras = level.transform.apply(centres[plan.new_from :]).astype(np.float32)
         return WindowOutcome(True, "", ratio, cloud, colors, cameras, tuple(placed))
@@ -147,7 +147,7 @@ class GlobalMap:
         cloud = self.level.transform.apply(np.vstack(points)) if points else np.zeros((0, 3))
         return cloud.astype(np.float32), (np.vstack(colors) if colors else np.zeros((0, 3), np.uint8))
 
-    def _place(self, plan: WindowPlan, recon: Recon, world: NDArray[np.float64]) -> list[PlacedDetection]:
+    def _place(self, plan: WindowPlan, recon: Recon, world: NDArray, centres: NDArray) -> list[PlacedDetection]:
         """Return every new-frame detection placed in the level frame and merged into a target."""
         assert self.level is not None and self.tracker is not None
         inner = self.settings.locate_inner_fraction
@@ -155,6 +155,7 @@ class GlobalMap:
         for slot in range(plan.new_from, len(plan.frames)):
             frame = plan.frames[slot]
             grid = model_grid(frame.width, frame.height, recon.image_size, recon.patch_size, recon.stretch)
+            camera = self.level.transform.apply(centres[slot])
             found: list[tuple[RescueDetection, Sighting]] = []
             for rescue in frame.detections:
                 det = rescue.detection
@@ -164,8 +165,10 @@ class GlobalMap:
                     continue
                 x, y, z = (float(v) for v in self.level.transform.apply(location.position))
                 extent = location.extent * self.level.transform.scale
+                spot = (float(camera[0]), float(camera[1]))
                 found.append((rescue, Sighting(rescue.category, det.label, det.confidence, x, y, z, extent,
-                                               frame.t_s, frame.frame_index, rescue.snapshot)))  # fmt: skip
+                                               frame.t_s, frame.frame_index, rescue.snapshot, spot,
+                                               rescue.look)))  # fmt: skip
             targets = self.tracker.add_frame([s for _, s in found])  # the whole frame at once: one id each
             for (rescue, s), target in zip(found, targets, strict=True):
                 placed.append(PlacedDetection(frame, rescue, target, (s.x, s.y, s.z), s.extent))

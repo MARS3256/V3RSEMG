@@ -4,6 +4,14 @@ Newest entry first. One entry per task card or meaningful work chunk.
 
 ---
 
+## 2026-12-30 — People count: 10 -> 7 -> 3 + 1 possible (4 people in the frames; D-029 adds clothing colour)
+
+Status: done on replayed positions; confirm with a Colab rerun. Files changed: core/targets.py, worker/mapping.py,
+worker/report.py, tests/test_live_geometry.py, docs/DECISIONS.md (D-028). Verification: ruff clean, pytest tests/ passes.
+Next step: rerun disaster.mp4, then river.mp4 with a hand count.
+
+---
+
 ## 2026-12-30 — One id per person, faster mesh mode, tunnel-free notebook
 
 Status: done; people count still to be checked against the real number in disaster.mp4. Files changed: core/targets.py,

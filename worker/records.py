@@ -22,6 +22,7 @@ class RescueDetection:
     detection: Detection
     category: str
     snapshot: str
+    look: tuple[float, ...] = ()  # clothing-colour signature (worker/appearance.py)
 
 
 @dataclass(frozen=True)

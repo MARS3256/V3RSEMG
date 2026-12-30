@@ -14,6 +14,7 @@ import numpy as np
 from core.debugio import RunFolder
 from core.live_messages import CloudMessage, SplatMessage, TargetUpsertMessage
 from core.targets import Target
+from worker.appearance import signature
 from worker.artifacts import RunArtifacts
 from worker.bundle_writer import BundleWriter
 from worker.detector import YoloDetector
@@ -61,7 +62,8 @@ class KeyframeStage:
             if category is None:
                 continue
             snapshot = self.artifacts.save_crop(frame.index, len(found), frame.image, detection)
-            found.append(RescueDetection(detection, category, str(snapshot)))
+            look = signature(frame.image, detection.box)
+            found.append(RescueDetection(detection, category, str(snapshot), look))
         self.counters.detections += len(found)
         self.artifacts.save_boxes(frame.index, frame.image, found)
         height, width = frame.image.shape[:2]

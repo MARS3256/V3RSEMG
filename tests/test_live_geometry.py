@@ -170,6 +170,25 @@ def test_with_metres_the_reach_is_walking_speed() -> None:
     assert len(tracker.targets()) == 2
 
 
+def test_four_real_people_keep_one_id_each() -> None:
+    """disaster.mp4 on Colab: 14 detections of 4 people (checked by eye), two of them side by side."""
+    import json
+    from pathlib import Path
+
+    rows = json.loads((Path(__file__).parent / "fakes" / "disaster_people.json").read_text("utf-8"))
+    for radius in (0.04, 0.06):
+        tracker, ids = TargetTracker(radius), {}
+        for second in range(9, 16):
+            frame = [r for r in rows if r[0] == second]
+            seen = [Sighting("human", "person", c, x, y, 0.0, 0.1, float(t), t, "", (0.0, 0.0), tuple(look))
+                    for t, _, c, x, y, look in frame]  # fmt: skip
+            for row, target in zip(frame, tracker.add_frame(seen), strict=True):
+                ids.setdefault(row[1], set()).add(target.target_id)
+        assert {name: len(i) for name, i in ids.items()} == {"stripe": 1, "woman": 1, "hat": 1, "green": 1}
+        assert len(set.union(*ids.values())) == 4 == len(tracker.targets())  # nobody shares an id
+        assert [t.confidence for t in tracker.targets() if not t.confirmed] == [0.418]  # hat: seen once
+
+
 def test_stretch_grid_matches_solv3r_sizes_and_maps_boxes_per_axis() -> None:
     """Solv3R rounds each side to a patch multiple without cropping (solv3r.images.model_size)."""
     from core.localize import box_to_grid, model_grid

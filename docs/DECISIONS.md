@@ -452,3 +452,28 @@ The mesh output also wrote full-resolution splats for every window (1.5 GB for 1
 with the 3D model faked). Splats are now written only for the "Gaussian splats" output. `kaggle/v3r-direct.ipynb` runs one
 video from Google Drive (Colab) or a Kaggle input without a tunnel, as new trycloudflare.com names are published late.
 First real run: 16 keyframes, 68 s in total on a T4.
+
+## D-028 Movers are matched along the view ray; weak one-off people are "possible"
+
+**Problem:** with D-026 the same run gave 7 people; a hand count says 3. The extra ids shared a bearing with a real person
+(ids 3, 5, 6: within 0.6 degrees) at a different range, and one was a second weak box (0.34) in a single frame.
+
+**Decision:** a single camera measures direction well and distance poorly, so the reach for movers is an ellipse: as in
+D-026 across the view ray, plus 15 % of the range along it. Two boxes in one frame are still never joined. A person seen
+once with confidence below 0.6 is listed as "possible" instead of being counted or hidden, so a rescuer can check it.
+On that run's reported positions: 3 people + 1 possible, for merge radii 0.04 to 0.08 (test in test_live_geometry.py; it
+assumes the camera stayed near the launch point). Tuned on one video; validate on others.
+
+**Limit:** two people one behind the other who are never in the same frame can be counted as one.
+
+## D-029 Clothing colour keeps neighbours apart; correction to D-028
+
+**Correction:** the boxed frames show 4 people in disaster.mp4 (striped shirt, woman, conical hat, green shirt), not 3. The
+0.34 box that D-028 called an extra box is the green shirt, and D-028 alone gave the hat's id to the green shirt.
+
+**Decision:** each detection carries a 20-bin colour signature (`worker/appearance.py`) and a mover is followed only when
+the similarity is at least 0.84. On the 14 real detections: same person 0.86-1.00, different people 0.59-0.86.
+Result: 4 ids, none shared: 3 confirmed + 1 possible. The regression test uses these detections.
+
+**Limits:** people in the same clothes or uniform are told apart by position only. Colour never identifies a person.
+False "boat" boxes on metal roofs remain (detector); untick boat in "What to find" when there is no water.
