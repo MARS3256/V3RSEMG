@@ -4,6 +4,23 @@ Newest entry first. One entry per task card or meaningful work chunk.
 
 ---
 
+## 2026-12-30 — Cloud full run: upload the video once, run V3R on the cloud GPU, download the run
+
+Status: done (needs a real Kaggle/Colab GPU run to confirm speed). Files changed:
+- recon_server/cloud/jobs.py, recon_server/cloud/job_routes.py (NEW): `/job/{id}/file|start|status|messages|stop|result`; runs `python -m worker` on the node, zips the run folder.
+- recon_server/cloud/app.py: mounts the job routes; `/health` reports `full_run`.
+- worker/cloud_run.py (NEW), worker/cli.py: cloud + video file -> full run (upload, live status, resumable download, unpack, replay messages with local paths).
+- worker/app.py: removed the broken `upload_video` path (cloud frames did not match the PC's windows); back under 200 lines.
+- worker/detector.py, core/settings.py: `compute_backend = cuda` (CUDAExecutionProvider).
+- scripts/build_nb.py, kaggle/v3r-cloud.ipynb: rebuilt notebook (Kaggle or Colab, branch v3r-4, server imported from the repo, weights pre-downloaded, smoke test of the job routes).
+- tests/test_cloud_full_run.py (NEW); tests/test_cloud_server.py: rate bucket reset now targets `auth.RATE` (fixes the pre-existing 429 failure), B007 fixed.
+- docs/DECISIONS.md: D-024.
+
+Verification: `ruff format` + `ruff check worker recon_server core tests scripts` clean; mypy: no new errors (8 pre-existing in app/ and tests/); `pytest tests/` 125 passed, 5 skipped (was 2 failing before).
+Next step: run the notebook on a Kaggle/Colab T4 with a 30-60 s drone clip and compare time and result with local DirectML.
+
+---
+
 ## 2026-12-27 — Modularize the desktop app UI
 
 Status: done. Files changed:

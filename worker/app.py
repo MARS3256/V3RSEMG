@@ -48,14 +48,8 @@ class _LoopState:
 class Pipeline:
     """One run from Start to Stop (or end of video)."""
 
-    def __init__(
-        self,
-        config: WorkerConfig,
-        live: LiveSettings,
-        snapshot: dict[str, object],
-        channel: Channel,
-        stop: threading.Event,
-    ) -> None:
+    def __init__(self, config: WorkerConfig, live: LiveSettings, snapshot: dict[str, object], channel: Channel,
+                 stop: threading.Event) -> None:  # fmt: skip
         """Prepare a run; nothing starts until run() is called."""
         self.config, self.live, self.snapshot = config, live, snapshot
         self.channel, self.stop = channel, stop
@@ -63,7 +57,6 @@ class Pipeline:
         self.units = "m" if live.flight_altitude_m > 0.0 else "relative"
         self.state, self.text, self._last_status = "starting", "starting worker", 0.0
         self.targets = 0
-        self._cloud_video_uploaded = False
 
     def run(self) -> int:
         """Run to completion and return the process exit code (0 ok, 2 failed)."""
@@ -104,11 +97,7 @@ class Pipeline:
                 )
             self._status("loading_model", f"loading {engine} on cloud node ({live.cloud_model})", True)
             cloud = CloudReconClient(live.cloud_url, live.cloud_token, live.cloud_timeout_s, log)
-            cloud.status()  # preflight: unreachable cloud node raises ReconError
-            if self.config.source_kind == "file":
-                self._status("loading_model", "uploading video to cloud node", True)
-                cloud.upload_video(self.config.source, self.config.run_id)
-                self._cloud_video_uploaded = True
+            cloud.status()  # preflight; streams relay frames here (files run whole on the cloud: worker/cloud_run.py)
             recon: ReconTransport = cloud
             self._status("anchoring", f"{engine} ready on cloud; waiting for first window", True)
         else:
@@ -184,11 +173,6 @@ class Pipeline:
         plan = planner.next_plan(final=loop.ended)
         if plan is None:
             return not loop.ended
-        if self._cloud_video_uploaded:
-            # Cloud already has the whole video; no need to send frames. Mark in-flight
-            # so the loop polls for the cloud's result for this window.
-            loop.in_flight = (plan, time.monotonic())
-            return True
         run.window_frames_dir(plan.window_id)
         recon.submit(plan.window_id, [f.path for f in plan.frames], str(run.recon_npz(plan.window_id)))
         loop.in_flight = (plan, time.monotonic())
@@ -210,16 +194,5 @@ class Pipeline:
             return
         self._last_status = now
         c = self.counters
-        self.channel.send(
-            PipelineStatusMessage(
-                state,
-                c.frames_read,
-                c.keyframes,
-                c.windows_done,
-                c.windows_rejected,
-                c.keyframes_dropped,
-                self.targets,
-                self.units,
-                text,
-            )
-        )
+        counts = (c.frames_read, c.keyframes, c.windows_done, c.windows_rejected, c.keyframes_dropped, self.targets)
+        self.channel.send(PipelineStatusMessage(state, *counts, self.units, text))

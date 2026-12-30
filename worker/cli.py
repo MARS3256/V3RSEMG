@@ -19,6 +19,7 @@ from pathlib import Path
 from core.dataclasses import ErrorMessage
 from core.settings import SettingsError
 from worker.app import Pipeline
+from worker.cloud_run import CloudFullRun
 from worker.config import ConfigError, WorkerConfig, config_from_dict, load_config
 from worker.live_settings import load_live_settings
 from worker.publisher import Channel, protected_stdout
@@ -46,6 +47,8 @@ def main(argv: list[str] | None = None) -> int:
     stop = threading.Event()
     threading.Thread(target=_watch_stdin, args=(stop,), name="v3r-stdin", daemon=True).start()
     try:
+        if live.recon_device == "cloud" and config.source_kind == "file":
+            return CloudFullRun(config, live, channel, stop).run()  # whole pipeline on the cloud GPU
         return Pipeline(config, live, snapshot, channel, stop).run()
     except KeyboardInterrupt:
         stop.set()

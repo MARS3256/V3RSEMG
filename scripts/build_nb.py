@@ -1,10 +1,15 @@
-"""Build kaggle/v3r_cloud.ipynb (stdlib only; validates structure + compiles every code cell).
+"""Build kaggle/v3r-cloud.ipynb (stdlib only; validates the structure and compiles every code cell).
 
-NO GUESSWORK: external APIs are from official docs/source — Memor docs/api.md + demo/README.md
-+ docs/installation.md, the Solv3R repo (recon_server/solv3r_runner.py), cloudflared quick tunnel.
-Cell 3 verifies the installed API at runtime and fails loudly (naming actual attrs + the doc).
+    python scripts/build_nb.py
+
+The notebook clones this repository and serves recon_server/cloud/app.py (the same code the tests
+run), so the server never drifts from the repo. Two modes:
+  * Full run (video files): the app uploads the video once, the node runs the whole V3R pipeline
+    (`python -m worker`) on its GPU and the app downloads the finished run folder.
+  * Stream relay (live RTMP/RTSP): the PC decodes the stream and posts frame windows to /frames.
 """
 
+# ruff: noqa: E501  (notebook cell text keeps its own line lengths)
 from __future__ import annotations
 
 import json
@@ -13,66 +18,72 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-INTRO = """# V3R Cloud — Kaggle GPU node (secure tunnel)
+INTRO = """# V3R Cloud — GPU node for the V3R app (Kaggle or Google Colab)
 
-Runs the requested 3D model on a Kaggle GPU and exposes it over a **Cloudflare Quick Tunnel**
-so the V3R desktop app (Settings → Cloud) can connect from your PC.
+Runs the **whole V3R pipeline** (Solv3R 3D, YOLO detection, textured mesh, dense 3D scene) on a
+free cloud GPU and connects it to the V3R desktop app through a **Cloudflare quick tunnel**.
 
-**Two modes**
-- *Stream relay*: the PC decodes the drone RTSP/RTMP locally (`worker/source.py`) and POSTs
-  keyframe batches to `/frames`; this node returns continuous NPZ blocks on `/blocks`.
-  (Kaggle cannot accept inbound RTMP — the PC terminates the stream and pushes frames.)
-- *Whole video*: chunked `POST /upload`; this node samples frames and streams blocks as it goes.
+**How a video run works**
+1. In the app, choose **Device → Cloud tunnel**, paste the URL + token from Cell 6, pick a video, START.
+2. The app uploads the video **once**. This notebook runs exactly the same V3R code as your PC,
+   on the GPU (same frames, same windows, same results).
+3. The app downloads one results zip and opens it like a normal run (map, targets, 3D view, Blender).
 
-**Security**: server binds `127.0.0.1` only; TLS via Cloudflare; every data endpoint requires a
-Bearer token (constant-time compare); optional HMAC-SHA256 request signing with timestamp+nonce
-(replay rejected); per-token rate limit; 2 GB upload cap; no shell/exec endpoints.
+Live streams use the relay mode: the PC decodes the stream and sends frame windows here.
 
-**Manual steps (the only things you must do)**
-1. Kaggle: Settings → Accelerator GPU (T4 x2), **Internet ON**.
-2. For `memor`: the gated FAIR Noncommercial license is accepted; add your HF token as a Kaggle
-   Secret named `HF_TOKEN` (Add-ons → Secrets) or set `HF_TOKEN` below.
-3. Run all cells. Copy the printed **Tunnel URL + Bearer token** into the app (Settings → Cloud).
+**Before you run**
+- **Kaggle:** Settings → Accelerator **GPU T4** (or P100), **Internet ON**.
+- **Colab:** Runtime → Change runtime type → **T4 GPU**.
+- Then **Run all**. Keep this tab open while you use the app (closing it stops the node).
 
-**NO GUESSWORK**: Cell 3 verifies the installed API at runtime and fails loudly (naming the actual
-attributes + the doc to read) if a version differs. Never invent an API.
+**Security:** the server listens on 127.0.0.1 only; Cloudflare gives HTTPS; every data request
+needs the Bearer token printed in Cell 6. There are no shell/exec endpoints.
+"""
+
+PYTHON = """# --- Cell 0: check the runtime (Solv3R needs Python 3.11 or 3.12, and a CUDA GPU) ---
+import os, shutil, subprocess, sys
+assert sys.version_info[:2] in ((3, 11), (3, 12)), f"Python {sys.version.split()[0]}: Solv3R needs 3.11 or 3.12"
+gpu = shutil.which("nvidia-smi")
+if gpu is None:
+    raise SystemExit("No GPU: Kaggle -> Settings -> Accelerator GPU T4;  Colab -> Runtime -> Change runtime type -> T4 GPU")
+print(subprocess.run([gpu, "--query-gpu=name,memory.total", "--format=csv,noheader"], capture_output=True, text=True).stdout)
+WORK = "/kaggle/working" if os.path.isdir("/kaggle/working") else "/content"
+print("Python", sys.version.split()[0], "| work folder", WORK)
 """
 
 CONFIG = """# --- Cell 1: configuration (edit these) ---
-MODEL = "memor"                 # "memor" (accepted FAIR NC license) or "solv3r"
+MODEL = "solv3r"                 # stream relay model: "solv3r" or "memor" (full runs use the app's choice)
 REPO_URL = "https://github.com/MARS3256/V3RSEMG.git"
-REPO_BRANCH = "v3r-2.0"
-REPO_DIR = "/kaggle/working/V3RSEMG"
-IMAGE_SIZE = 504                # long side, multiple of 14 (Solv3R patch=14; Memor DINOv2 patch=14)
-WINDOW_FRAMES = 8               # frames per reconstruction call
-KEYFRAME_INTERVAL_S = 1.0       # whole-video sampling interval
-MEMOR_MAX_VIEWS = 64            # reset Memor memory after this many views (bounds T4 VRAM)
+REPO_BRANCH = "v3r-4"
+REPO_DIR = f"{WORK}/V3RSEMG"
+IMAGE_SIZE = 504                # stream relay: long side, multiple of 14
+MEMOR_MAX_VIEWS = 64            # stream relay with memor: reset memory after this many views
 PORT = 8000
-SESSION_TTL_H = 12
-MAX_UPLOAD_GB = 2
-HF_TOKEN = ""                   # optional; Kaggle Secret HF_TOKEN is used automatically for memor
-TUNNEL = "cloudflared"          # quick tunnel (no account). If blocked, see plan fallbacks.
-assert MODEL in ("memor", "solv3r")
-assert IMAGE_SIZE % 14 == 0
-print("config:", MODEL, IMAGE_SIZE, "port", PORT)
+HF_TOKEN = ""                   # only for memor (gated); a Kaggle Secret HF_TOKEN is used automatically
+assert MODEL in ("memor", "solv3r") and IMAGE_SIZE % 14 == 0
+print("config:", MODEL, "| branch", REPO_BRANCH)
 """
 
-SETUP = """# --- Cell 2: install + clone (Internet ON) ---
+SETUP = """# --- Cell 2: clone the repo + install (Internet ON). Safe to re-run. ---
 import os, subprocess, sys
 def sh(cmd):
     print("+", cmd, flush=True)
     subprocess.run(cmd, shell=True, check=True)
-if not os.path.isdir(REPO_DIR):
-    sh(f'git clone --depth 1 --branch {REPO_BRANCH} {REPO_URL} "{REPO_DIR}"')
-sys.path.insert(0, REPO_DIR)   # reuse the repo's verified recon_server runners + core contract
-sh(f'{sys.executable} -m pip install -q fastapi "uvicorn[standard]" python-multipart requests')
-if MODEL == "solv3r":
-    # Solv3R pins torch>=2.5; --no-deps keeps Kaggle's CUDA torch (verified in repo setup).
-    sh(f'{sys.executable} -m pip install -q --no-deps git+https://github.com/ubc-vision/solv3r.git')
-    sh(f'{sys.executable} -m pip install -q huggingface_hub safetensors einops')
+if os.path.isdir(REPO_DIR):
+    sh(f'git -C "{REPO_DIR}" fetch --depth 1 origin {REPO_BRANCH} && git -C "{REPO_DIR}" reset --hard FETCH_HEAD')
 else:
-    # Memor: stock PyTorch>=2.4, no custom CUDA extensions (docs/installation.md). [demo] adds video IO.
-    sh(f'{sys.executable} -m pip install -q "git+https://github.com/facebookresearch/memor.git#egg=memor[demo]"')
+    sh(f'git clone --depth 1 --branch {REPO_BRANCH} {REPO_URL} "{REPO_DIR}"')
+os.chdir(REPO_DIR)
+sys.path.insert(0, REPO_DIR)
+pip = f"{sys.executable} -m pip install -q"
+# The worker, mesher and showcase (same packages as 1_SETUP.bat, with CUDA instead of DirectML).
+sh(f'{pip} fastapi "uvicorn[standard]" python-multipart httpx requests opencv-python-headless scipy pillow '
+   'open3d huggingface_hub safetensors einops')
+sh(f"{pip} onnxruntime-gpu || {pip} onnxruntime")      # detection: CUDA when it loads, CPU otherwise
+# Solv3R pins its own torch; --no-deps keeps the notebook's CUDA torch (as the Windows setup does).
+sh(f"{pip} --no-deps git+https://github.com/ubc-vision/solv3r.git")
+if MODEL == "memor":
+    sh(f'{pip} "git+https://github.com/facebookresearch/memor.git#egg=memor[demo]"')
     token = HF_TOKEN
     if not token:
         try:
@@ -81,42 +92,26 @@ else:
         except Exception as exc:
             print("Kaggle Secret HF_TOKEN not available:", exc)
     if not token:
-        raise SystemExit("memor weights are gated: add Kaggle Secret HF_TOKEN (license accepted).")
+        raise SystemExit("memor weights are gated: add the HF_TOKEN secret (license accepted).")
     os.environ["HF_TOKEN"] = token
-    from huggingface_hub import login
-    login(token=token, add_to_git_credential=False)
 print("setup done")
 """
 
-VERIFY = """# --- Cell 3: NO-GUESSWORK runtime API verification (fails loudly, never guesses) ---
-import dataclasses, importlib, inspect
-def _check(obj, names, doc):
-    missing = [n for n in names if not hasattr(obj, n)]
-    if missing:
-        raise RuntimeError(f"{obj} is missing {missing}; installed API differs. Read {doc} and update the adapter.")
-if MODEL == "memor":
-    import memor
-    from memor import GeometryDecoder, Memor, load_images
-    from memor.decoders.geometry import GeometryPrediction
-    _check(memor, ["Memor", "GeometryDecoder", "load_images"], "memor docs/api.md")
-    _check(Memor, ["from_pretrained", "build_memory"], "memor docs/api.md")
-    _check(GeometryDecoder, ["from_pretrained", "decode", "decode_poses", "scale"], "memor docs/api.md")
-    fields = {f.name for f in dataclasses.fields(GeometryPrediction)}
-    need = {"camera_to_world", "points", "mask"}
-    if not need <= fields:
-        missing = sorted(need - fields)
-        raise RuntimeError(f"GeometryPrediction fields {sorted(fields)} lack {missing}; read memor docs/api.md")
-    for prop in ("depth", "intrinsics"):
-        if not hasattr(GeometryPrediction, prop):
-            raise RuntimeError(f"GeometryPrediction lacks .{prop}; read memor docs/api.md")
-    print("memor API verified:", sorted(fields))
-else:
-    from recon_server.solv3r_runner import Solv3RRunner
-    _check(Solv3RRunner, ["reconstruct", "warm_up"], "recon_server/solv3r_runner.py")
-    print("solv3r runner verified:", inspect.signature(Solv3RRunner.__init__))
+VERIFY = """# --- Cell 3: verify the GPU stack and download the Solv3R weights now (not during your first run) ---
+import subprocess, sys
+check = ("import torch, solv3r, open3d, cv2, onnxruntime as ort; "
+         "assert torch.cuda.is_available(), 'torch has no CUDA'; "
+         "print('torch', torch.__version__, '|', torch.cuda.get_device_name(0)); "
+         "print('open3d', open3d.__version__, '| ORT', ort.get_available_providers())")
+subprocess.run([sys.executable, "-c", check], check=True, cwd=REPO_DIR)
+subprocess.run([sys.executable, "-c", "from huggingface_hub import snapshot_download as s; print('weights in', s('jgkwak/solv3r'))"],
+               check=True, cwd=REPO_DIR)
+from recon_server.solv3r_runner import Solv3RRunner
+assert hasattr(Solv3RRunner, "reconstruct"), "recon_server/solv3r_runner.py changed; update the stream adapter"
+print("GPU stack OK")
 """
 
-ADAPTERS = '''# --- Cell 4: model adapters -> the V3R recon NPZ contract ---
+ADAPTERS = r'''# --- Cell 4: model adapters -> the V3R recon NPZ contract ---
 # Contract (docs/V3RSEMG_INTEGRATION.md, worker/mapping.py): points(S,H,W,3) conf(S,H,W)
 # c2w(S,3,4) colors(S,H,W,3)uint8 image_size patch_size depth(S,H,W) K(S,3,3) grid="stretch".
 import numpy as np, torch
@@ -190,185 +185,61 @@ def make_adapter():
     return Solv3RAdapter()
 '''
 
-SERVER = """# --- Cell 5: secure cloud server (FastAPI on 127.0.0.1 only) ---
-import hashlib, hmac, io, json, secrets, threading, time
-from collections import deque
-from pathlib import Path
-import numpy as np
-from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
-from fastapi.responses import JSONResponse, Response
+SERVER = """# --- Cell 5: the V3R cloud server from the repo (recon_server/cloud), on 127.0.0.1 only ---
+import os
+os.environ.setdefault("V3R_JOBS_ROOT", f"{WORK}/v3r_jobs")     # full runs: inputs, run folders, result zips
+from recon_server.cloud import app as cloud_app, auth as cloud_auth
 
-TOKEN = secrets.token_urlsafe(32)
-PAIR_CODE = f"{secrets.randbelow(1000000):06d}"
-UPLOAD_DIR = Path("/kaggle/working/v3r_cloud"); UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-START = time.monotonic()
-BLOCKS, QUEUE, NONCES, RATE = {}, deque(), set(), {}
-LOCK = threading.Lock()
-SEQ = [0]
-DONE = [False]
-ADAPTER = [None]
-UPLOADS = {}
+class LazyAdapter:
+    \"\"\"Stream relay only: load the model on the first window, so full runs keep the GPU to themselves.\"\"\"
+    def __init__(self):
+        self.model = None
+    def reconstruct(self, paths):
+        if self.model is None:
+            self.model = make_adapter()
+        return self.model.reconstruct(paths)
 
-def _auth(authorization, x_sig, x_ts, x_nonce, method, path, body):
-    if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(401, "missing bearer token")
-    if not hmac.compare_digest(authorization[7:], TOKEN):
-        raise HTTPException(401, "bad token")
-    if x_sig:
-        if not x_ts or not x_nonce or abs(time.time() - float(x_ts)) > 120 or x_nonce in NONCES:
-            raise HTTPException(401, "replayed or stale signature")
-        msg = f"{method}\\n{path}\\n{hashlib.sha256(body).hexdigest()}\\n{x_ts}\\n{x_nonce}".encode()
-        if not hmac.compare_digest(x_sig, hmac.new(TOKEN.encode(), msg, hashlib.sha256).hexdigest()):
-            raise HTTPException(401, "bad signature")
-        NONCES.add(x_nonce)
-    now = time.time()
-    bucket = RATE.setdefault("req", [])
-    bucket[:] = [t for t in bucket if now - t < 60]
-    if len(bucket) >= 240:
-        raise HTTPException(429, "rate limit")
-    bucket.append(now)
-
-app = FastAPI()
-@app.get("/health")
-def health():
-    return {"ok": True, "model": MODEL, "device": "cuda", "ttl_h": SESSION_TTL_H}
-
-@app.post("/pair")
-async def pair(request: Request):
-    code = (await request.json()).get("code", "")
-    if not hmac.compare_digest(str(code), PAIR_CODE):
-        raise HTTPException(403, "bad pairing code")
-    return {"ok": True, "model": MODEL}
-
-def _process():
-    while True:
-        item = QUEUE.get()
-        if item is None:
-            break
-        wid, paths = item
-        try:
-            if ADAPTER[0] is None:
-                ADAPTER[0] = make_adapter()
-            arrays = ADAPTER[0].reconstruct(paths)
-            buf = io.BytesIO(); np.savez(buf, **arrays)
-            with LOCK:
-                SEQ[0] += 1
-                BLOCKS[SEQ[0]] = (wid, buf.getvalue())
-        except Exception as exc:
-            with LOCK:
-                SEQ[0] += 1
-                BLOCKS[SEQ[0]] = (wid, json.dumps({"error": f"{type(exc).__name__}: {exc}"}).encode())
-        QUEUE.task_done()
-
-threading.Thread(target=_process, name="v3r-recon", daemon=True).start()
-
-@app.get("/blocks")
-def blocks(after: int = 0, authorization: str = Header(None), x_sig: str = Header(None),
-           x_ts: str = Header(None), x_nonce: str = Header(None)):
-    _auth(authorization, x_sig, x_ts, x_nonce, "GET", "/blocks", b"")
-    deadline = time.time() + 25
-    while time.time() < deadline:
-        with LOCK:
-            if SEQ[0] > after:
-                seq = after + 1
-                wid, data = BLOCKS[seq]
-                return Response(data, media_type="application/octet-stream",
-                                headers={"X-Seq": str(seq), "X-Window": str(wid), "X-Total": str(SEQ[0])})
-        time.sleep(0.2)
-    return Response(b"", status_code=204, headers={"X-Total": str(SEQ[0])})
-
-@app.post("/frames")
-async def frames(request: Request, window: int = Form(...), files: list[UploadFile] = File(...),
-                 authorization: str = Header(None)):
-    body = await request.body()
-    _auth(authorization, None, None, None, "POST", "/frames", body)
-    if time.monotonic() - START > SESSION_TTL_H * 3600:
-        raise HTTPException(410, "session expired; re-run the notebook")
-    paths = []
-    for i, up in enumerate(files):
-        p = UPLOAD_DIR / f"w{window:04d}_{i:03d}.jpg"
-        p.write_bytes(await up.read()); paths.append(str(p))
-    QUEUE.put((window, paths))
-    return {"accepted": len(paths), "window": window}
-
-@app.post("/upload")
-async def upload(request: Request, upload_id: str = Form(...), offset: int = Form(...),
-                 sha256: str = Form(""), total: int = Form(0), chunk: UploadFile = File(...),
-                 authorization: str = Header(None)):
-    data = await chunk.read()
-    _auth(authorization, None, None, None, "POST", "/upload", data)
-    if total > MAX_UPLOAD_GB * 1024**3:
-        raise HTTPException(413, "upload too large")
-    path = UPLOAD_DIR / f"{upload_id}.mp4"
-    with path.open("ab") as fh:
-        fh.seek(offset); fh.write(data)
-    rec = UPLOADS.setdefault(upload_id, {"sha": hashlib.sha256(), "size": 0, "total": total})
-    rec["sha"].update(data); rec["size"] = offset + len(data)
-    if sha256 and rec["size"] >= total:
-        if rec["sha"].hexdigest() != sha256:
-            raise HTTPException(400, "sha256 mismatch")
-        threading.Thread(target=_video, args=(path,), daemon=True).start()
-    return {"offset": rec["size"], "sha256": rec["sha"].hexdigest()}
-
-def _video(path):
-    import cv2
-    cap = cv2.VideoCapture(str(path))
-    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
-    step = max(1, int(round(fps * KEYFRAME_INTERVAL_S)))
-    idx, batch, wid = 0, [], 0
-    while True:
-        ok, frame = cap.read()
-        if not ok:
-            break
-        if idx % step == 0:
-            p = UPLOAD_DIR / f"v_{idx:06d}.jpg"; cv2.imwrite(str(p), frame); batch.append(str(p))
-            if len(batch) >= WINDOW_FRAMES:
-                QUEUE.put((wid, batch)); wid += 1; batch = []
-        idx += 1
-    if batch:
-        QUEUE.put((wid, batch))
-    cap.release()
-    QUEUE.join()
-    DONE[0] = True
-
-@app.post("/finish")
-def finish(authorization: str = Header(None)):
-    _auth(authorization, None, None, None, "POST", "/finish", b"")
-    QUEUE.join(); DONE[0] = True
-    return {"ok": True, "blocks": SEQ[0]}
-
-@app.get("/status")
-def status(authorization: str = Header(None)):
-    _auth(authorization, None, None, None, "GET", "/status", b"")
-    return {"queued": QUEUE.qsize(), "blocks": SEQ[0], "done": DONE[0]}
-
-@app.get("/result/{rid}")
-def result(rid: str, authorization: str = Header(None)):
-    _auth(authorization, None, None, None, "GET", f"/result/{rid}", b"")
-    return {"model": MODEL, "blocks": SEQ[0], "done": DONE[0]}
-print("server defined; token generated (printed in next cell)")
+cloud_app.set_model(MODEL)
+cloud_app.set_adapter(LazyAdapter())
+app = cloud_app.app
+TOKEN = cloud_auth.TOKEN
+print("server ready: full runs (/job/...) + stream relay (/frames)")
 """
 
-START = """# --- Cell 6: start uvicorn (127.0.0.1) + cloudflared quick tunnel; print URL + token ---
-import re, subprocess, threading, time, urllib.request
+TUNNEL = """# --- Cell 6: start the server + Cloudflare tunnel. COPY the URL + token into the app. Safe to re-run. ---
+import gc, re, socket, subprocess, threading, time, urllib.request
 import uvicorn
 
-config = uvicorn.Config(app, host="127.0.0.1", port=PORT, log_level="warning")
-server = uvicorn.Server(config)
+for o in gc.get_objects():                       # stop an older server from a previous run of this cell
+    if isinstance(o, uvicorn.Server):
+        o.should_exit = True
+time.sleep(1.5)
+subprocess.run("pkill -f 'cloudflared tunnel' || true", shell=True)
+time.sleep(0.5)
+
+def _free(p):
+    with socket.socket() as s:
+        return s.connect_ex(("127.0.0.1", p)) != 0
+while not _free(PORT):
+    PORT += 1
+
+server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=PORT, log_level="warning"))
 threading.Thread(target=server.run, name="v3r-uvicorn", daemon=True).start()
 for _ in range(50):
     try:
         urllib.request.urlopen(f"http://127.0.0.1:{PORT}/health", timeout=1); break
     except Exception:
         time.sleep(0.2)
+else:
+    raise RuntimeError("the server did not start")
 
-CF = "/kaggle/working/cloudflared"
-sh(f"curl -sL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o {CF}")
+CF = f"{WORK}/cloudflared"
+subprocess.run(f"rm -f {CF}", shell=True, check=True)
+sh(f"curl -fsSL --retry 3 https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o {CF}")
 sh(f"chmod +x {CF}")
 proc = subprocess.Popen([CF, "tunnel", "--url", f"http://127.0.0.1:{PORT}", "--no-autoupdate"],
                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-URL = None
-deadline = time.time() + 90
+URL, deadline = None, time.time() + 90
 while time.time() < deadline:
     line = proc.stdout.readline()
     if not line:
@@ -377,30 +248,32 @@ while time.time() < deadline:
     if m:
         URL = m.group(0); break
 if not URL:
-    raise RuntimeError("cloudflared did not return a trycloudflare URL; see plan tunnel fallbacks")
-print("=" * 64)
-print("Tunnel URL :", URL)
+    raise RuntimeError("cloudflared gave no URL; re-run this cell")
+threading.Thread(target=lambda: [None for _ in proc.stdout], daemon=True).start()   # keep the tunnel log drained
+print("=" * 70)
+print("Cloud URL   :", URL)
 print("Bearer token:", TOKEN)
-print("Pairing code:", PAIR_CODE)
-print("Paste URL + token into the V3R app: Settings -> Cloud.")
-print("=" * 64)
+print("App: Device -> Cloud tunnel, paste both, Test connection, choose a video, START.")
+print("=" * 70)
 """
 
-SMOKE = """# --- Cell 7: real smoke test through the tunnel (connection + auth + output) ---
-import requests
-h = requests.get(f"{URL}/health", timeout=20)
-assert h.status_code == 200 and h.json()["ok"], h.text
-assert requests.get(f"{URL}/blocks?after=0", timeout=20).status_code == 401      # no token -> 401
-assert requests.get(f"{URL}/blocks?after=0", headers={"Authorization": "Bearer wrong"}, timeout=20).status_code == 401
-r = requests.get(f"{URL}/blocks?after=0", headers={"Authorization": f"Bearer {TOKEN}"}, timeout=30)
-assert r.status_code in (200, 204), r.status_code
-print("tunnel smoke test passed:", URL, "| model:", MODEL)
-print("Next: in the app choose Cloud device, paste URL+token, pick a video/RTMP and START.")
+SMOKE = """# --- Cell 7: smoke test through the tunnel (reachable, token required, full-run routes present) ---
+import requests, time
+for _ in range(10):                               # a new quick tunnel can take a few seconds to resolve
+    try:
+        h = requests.get(f"{URL}/health", timeout=20); break
+    except requests.RequestException:
+        time.sleep(3)
+assert h.status_code == 200 and h.json().get("full_run"), h.text
+assert requests.get(f"{URL}/job/x/status", timeout=20).status_code == 401
+r = requests.get(f"{URL}/job/x/status", headers={"Authorization": f"Bearer {TOKEN}"}, timeout=20)
+assert r.status_code == 404, r.text               # unknown job, but the route and the token work
+print("tunnel OK:", URL)
 """
 
-KEEPALIVE = """# --- Cell 8: keep the node alive (Kaggle ends the session when cells finish) ---
+KEEPALIVE = """# --- Cell 8: keep the node alive (Kaggle/Colab end the session when cells finish) ---
 import time
-print("Cloud node running. Keep this notebook open; re-run all cells if the session restarts.")
+print("Cloud node running. Keep this tab open; re-run all cells if the session restarts (new URL + token).")
 try:
     while True:
         time.sleep(60)
@@ -409,43 +282,35 @@ except KeyboardInterrupt:
 """
 
 
-def build() -> Path:
-    sources = [INTRO, CONFIG, SETUP, VERIFY, ADAPTERS, SERVER, START, SMOKE, KEEPALIVE]
-    types = ["markdown"] + ["code"] * 8
-    cells: list[dict[str, object]] = []
-    for t, s in zip(types, sources, strict=False):
-        c: dict[str, object] = {
-            "cell_type": t,
-            "id": uuid.uuid4().hex[:8],
-            "metadata": {},
-            "source": s.splitlines(keepends=True),
-        }
-        if t == "code":
-            c["execution_count"] = None
-            c["outputs"] = []
-        cells.append(c)
-    nb = {
-        "cells": cells,
+def _cell(kind: str, source: str) -> dict[str, object]:
+    cell: dict[str, object] = {"cell_type": kind, "id": uuid.uuid4().hex[:8], "metadata": {}, "source": source}
+    if kind == "code":
+        cell.update(execution_count=None, outputs=[])
+    return cell
+
+
+def build() -> dict[str, object]:
+    """Return the notebook; every code cell must compile."""
+    codes = [PYTHON, CONFIG, SETUP, VERIFY, ADAPTERS, SERVER, TUNNEL, SMOKE, KEEPALIVE]
+    for index, source in enumerate(codes):
+        compile(source, f"<cell {index}>", "exec")
+    return {
+        "cells": [_cell("markdown", INTRO), *(_cell("code", s) for s in codes)],
         "metadata": {
             "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
-            "language_info": {"name": "python", "version": "3.12"},
+            "language_info": {"name": "python"},
+            "accelerator": "GPU",
         },
         "nbformat": 4,
         "nbformat_minor": 5,
     }
-    for i, c in enumerate(cells):
-        assert {"cell_type", "id", "metadata", "source"} <= set(c)
-        if c["cell_type"] == "code":
-            assert {"execution_count", "outputs"} <= set(c)
-            compile("".join(c["source"]), f"cell{i}", "exec")  # type: ignore[arg-type]
-    out = ROOT / "kaggle" / "v3r_cloud.ipynb"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(nb, indent=1, ensure_ascii=False)
-    json.loads(text)
-    out.write_text(text, encoding="utf-8")
-    print(f"wrote {out} | cells {len(cells)} | all code cells compile | {len(text)} bytes")
-    return out
+
+
+def main() -> None:
+    out = ROOT / "kaggle" / "v3r-cloud.ipynb"
+    out.write_text(json.dumps(build(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print("wrote", out)
 
 
 if __name__ == "__main__":
-    build()
+    main()

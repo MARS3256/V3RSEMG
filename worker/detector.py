@@ -37,12 +37,17 @@ def make_session(model_path: Path, backend: str) -> ort.InferenceSession:
     """Return an ONNX Runtime session on the requested backend, never silently on another."""
     if backend == "ncnn_vulkan":
         raise NotImplementedError("TODO(V3R-113): ncnn Vulkan backend is not implemented")
-    provider = {"directml": "DmlExecutionProvider", "cpu_reference": "CPUExecutionProvider"}.get(backend)
+    provider = {
+        "directml": "DmlExecutionProvider",
+        "cuda": "CUDAExecutionProvider",
+        "cpu_reference": "CPUExecutionProvider",
+    }.get(backend)
     if provider is None:
         raise DetectorError(f"unknown compute backend: {backend}")
     if provider not in ort.get_available_providers():
         raise DetectorError(
-            f"{provider} not available; install onnxruntime-directml (have {ort.get_available_providers()})"
+            f"{provider} not available; install onnxruntime-directml (AMD) or onnxruntime-gpu (NVIDIA) "
+            f"(have {ort.get_available_providers()})"
         )
     options = ort.SessionOptions()
     options.enable_mem_pattern = False

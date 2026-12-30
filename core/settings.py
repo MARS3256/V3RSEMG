@@ -115,7 +115,7 @@ _SPEC: tuple[tuple, ...] = (
         str,
         "directml",
         None,
-        ("directml", "ncnn_vulkan", "cpu_reference"),
+        ("directml", "cuda", "ncnn_vulkan", "cpu_reference"),
         False,
         "Gate A decides",
     ),

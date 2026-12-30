@@ -62,7 +62,7 @@ def _reset_stream_state() -> None:
     stream_mod.SEQ[0] = 0
     stream_mod.BLOCKS.clear()
     stream_mod.DONE[0] = False
-    stream_mod.RATE = {"req": []}
+    cloud_auth.RATE["req"].clear()  # the rate bucket lives in auth, not in the stream module
     cloud_auth.NONCES.clear()
 
 
@@ -216,7 +216,7 @@ def test_upload_chunked_sha256_and_resume() -> None:
         want = hashlib.sha256(data).hexdigest()
         half = len(data) // 2
         offset = 0
-        for part, (chunk, last) in enumerate(((data[:half], False), (data[half:], True))):
+        for _part, (chunk, last) in enumerate(((data[:half], False), (data[half:], True))):
             headers = _auth_headers(token, "POST", "/upload", body=chunk)
             resp = httpx.post(
                 base + "/upload",

@@ -58,6 +58,24 @@ If it says *Python not found* or *Git not found*, install Python and double-clic
 8. **CAMERA VIEW** tab: **Full screen** (or double-click the video) plays the video over the whole
    screen. Space = play/pause, Left/Right = 5 s back/forward, Esc = back to the app.
 
+## B3. Run on a free cloud GPU (Kaggle or Google Colab)
+
+Use this when your PC is slow. The whole video is processed on the cloud GPU and the finished
+results come back to your PC, exactly like a local run.
+
+1. Open `kaggle/v3r-cloud.ipynb` in **Kaggle** (Settings → Accelerator **GPU T4**, **Internet ON**)
+   or **Google Colab** (Runtime → Change runtime type → **T4 GPU**).
+2. Press **Run all**. The first time takes about 5 minutes (it installs and downloads the model).
+3. **Cell 6** prints a **Cloud URL** and a **Bearer token**.
+4. In the app: **Device → Cloud tunnel**, paste both, press **Test connection** (green = OK).
+5. Choose your video and press **START RECON**. The status shows *Uploading video…*, then
+   *Cloud: …* while the cloud maps it, then *Downloading results…*. The map, targets and 3D view
+   appear when the download finishes.
+6. Keep the notebook tab open while you use it. If the session ends, run all cells again and
+   paste the **new** URL and token.
+
+Live drone streams also work in cloud mode, but your PC still decodes the stream, so they gain less.
+
 ## C. See it in 3D (Blender)
 
 1. In the V3R app click **Open in Blender (3D)**.

@@ -1,6 +1,7 @@
 """Secure cloud server (FastAPI on 127.0.0.1): the same endpoints as kaggle/v3r_cloud.ipynb cell 5.
 
-Endpoints: /health /pair /frames /upload /blocks /finish /status /result/{rid}. The server binds
+Endpoints: /health /pair /frames /upload /blocks /finish /status /result/{rid}, plus the full-run
+/job/... routes of recon_server/cloud/job_routes.py. The server binds
 127.0.0.1 only; TLS is provided by Cloudflare. Every data endpoint requires a Bearer token.
 No shell/exec endpoints exist; no CORS headers are emitted (cross-origin is denied by absence).
 """
@@ -14,6 +15,7 @@ from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadF
 from fastapi.responses import Response
 
 from recon_server.cloud.auth import PAIR_CODE, authenticate
+from recon_server.cloud.job_routes import router as job_router
 from recon_server.cloud.store import MAX_UPLOAD_GB, UPLOAD_DIR, append_chunk
 from recon_server.cloud.stream import (
     DONE,
@@ -29,6 +31,7 @@ from recon_server.cloud.stream import finish as stream_finish
 from recon_server.cloud.stream import status as stream_status
 
 app = FastAPI()
+app.include_router(job_router)  # full runs: upload the video once, run V3R here, download the run folder
 MODEL = "solv3r"
 
 start_processor()
@@ -49,7 +52,7 @@ def set_adapter(adapter: object) -> None:
 
 @app.get("/health")
 def health() -> dict[str, object]:
-    return {"ok": True, "model": MODEL, "device": "cuda", "ttl_h": SESSION_TTL_H}
+    return {"ok": True, "model": MODEL, "device": "cuda", "ttl_h": SESSION_TTL_H, "full_run": True}
 
 
 @app.post("/pair")
