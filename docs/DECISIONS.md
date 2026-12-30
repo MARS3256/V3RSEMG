@@ -431,3 +431,24 @@ notebook's stream adapter, not in the full run's recon server.
 **Decision:** the notebook installs Solv3R with `--ignore-requires-python` (runner, mesher, showcase,
 worker and cloud tests pass on 3.13.18 with torch 2.16 and open3d 0.20) and pins OpenCV below 5, as
 the Windows setup does. `install_solv3r_old_gpu_patch` turns autocast off below compute capability 8.
+
+## D-026 One id per person: frames are matched as a whole and movers are followed
+
+**Problem:** on the first Colab T4 run (disaster.mp4, relative units) 4-5 likely people were reported as 10: a person who
+moved more than the merge radius between keyframes became a new target.
+
+**Decision:** `TargetTracker.add_frame` matches all sightings of a frame one-to-one, first within the merge radius, then
+(humans, animals, vehicles, boats seen in the last 3 s) within 3 radii, or merge radius + 2 m/s x gap when positions are
+in metres. A target that moved is reported where it was last seen. Two boxes with the same label in one frame stay two
+targets, because joining two real people is worse than counting one twice; different labels on one spot are one target.
+Replaying that run's reported positions gives 5 people. The 3-radii factor is tuned on one video: re-check on others.
+
+**Limits:** position only, no face or clothing matching. Somebody who leaves the view for more than 3 s and returns
+elsewhere gets a new id. `report.md` also states the most people seen in a single frame.
+
+## D-027 "Textured mesh" no longer writes Gaussian splats; tunnel-free notebook
+
+The mesh output also wrote full-resolution splats for every window (1.5 GB for 12 frames; 207 s instead of 8 s in a test
+with the 3D model faked). Splats are now written only for the "Gaussian splats" output. `kaggle/v3r-direct.ipynb` runs one
+video from Google Drive (Colab) or a Kaggle input without a tunnel, as new trycloudflare.com names are published late.
+First real run: 16 keyframes, 68 s in total on a T4.

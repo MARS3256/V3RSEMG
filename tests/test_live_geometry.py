@@ -132,6 +132,44 @@ def test_tracker_merges_nearby_same_category_and_splits_others() -> None:
     assert [t.category for t in tracker.targets()] == ["human", "animal", "human"]
 
 
+def _seen(label: str, x: float, y: float, t: float) -> Sighting:
+    return Sighting("human", label, 0.6, x, y, 0.0, 0.1, t, int(t), "s.jpg")
+
+
+def test_walking_person_keeps_one_id_and_is_reported_where_last_seen() -> None:
+    """Steps longer than the merge radius, one second apart, are one person at the latest place."""
+    tracker = TargetTracker(merge_radius=0.06)
+    for step in range(5):
+        tracker.add_frame([_seen("person", 0.12 * step, 0.0, float(step))])
+    (person,) = tracker.targets()
+    assert person.sightings == 5 and person.x == pytest.approx(0.48)
+
+
+def test_people_seen_together_are_never_joined() -> None:
+    """Two boxes in one frame stay two people, however close, and keep their ids while both move."""
+    tracker = TargetTracker(merge_radius=0.1)
+    first = tracker.add_frame([_seen("person", 0.0, 0.0, 0.0), _seen("person", 0.05, 0.0, 0.0)])
+    later = tracker.add_frame([_seen("person", 0.2, 0.0, 1.0), _seen("person", 0.15, 0.0, 1.0)])
+    assert len(tracker.targets()) == 2 and {t.target_id for t in first} == {t.target_id for t in later} == {1, 2}
+
+
+def test_two_labels_on_one_body_are_one_person_and_long_gaps_are_not_followed() -> None:
+    tracker = TargetTracker(merge_radius=0.1)
+    pair = tracker.add_frame([_seen("person", 0.0, 0.0, 0.0), _seen("child", 0.02, 0.0, 0.0)])
+    assert pair[0].target_id == pair[1].target_id
+    tracker.add_frame([_seen("person", 0.25, 0.0, 9.0)])  # near, but nine seconds later: somebody else
+    assert len(tracker.targets()) == 2
+
+
+def test_with_metres_the_reach_is_walking_speed() -> None:
+    tracker = TargetTracker(merge_radius=2.5, metric=True)
+    tracker.add_frame([_seen("person", 0.0, 0.0, 0.0)])
+    tracker.add_frame([_seen("person", 4.0, 0.0, 1.0)])
+    assert len(tracker.targets()) == 1
+    tracker.add_frame([_seen("person", 9.0, 0.0, 2.0)])
+    assert len(tracker.targets()) == 2
+
+
 def test_stretch_grid_matches_solv3r_sizes_and_maps_boxes_per_axis() -> None:
     """Solv3R rounds each side to a patch multiple without cropping (solv3r.images.model_size)."""
     from core.localize import box_to_grid, model_grid

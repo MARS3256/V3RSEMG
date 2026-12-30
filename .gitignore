@@ -15,3 +15,6 @@ app_settings.json
 *.onnx
 *.pt
 *.safetensors
+
+# test videos (GitHub refuses files over 100 MB)
+*.mp4

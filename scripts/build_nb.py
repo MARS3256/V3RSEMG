@@ -253,7 +253,14 @@ while time.time() < deadline:
         URL = m.group(0); break
 if not URL:
     raise RuntimeError("cloudflared gave no URL; re-run this cell")
-threading.Thread(target=lambda: [None for _ in proc.stdout], daemon=True).start()   # keep the tunnel log drained
+TUNNEL_LOG = []
+threading.Thread(target=lambda: [TUNNEL_LOG.append(x.rstrip()) for x in proc.stdout], daemon=True).start()
+for _ in range(60):                              # the URL is printed before the tunnel is really connected
+    if any("Registered tunnel connection" in x for x in TUNNEL_LOG):
+        print("tunnel connected"); break
+    time.sleep(1)
+else:
+    print("tunnel not connected yet; last log lines:", *TUNNEL_LOG[-8:], sep="\\n")
 print("=" * 70)
 print("Cloud URL   :", URL)
 print("Bearer token:", TOKEN)
@@ -262,17 +269,32 @@ print("=" * 70)
 """
 
 SMOKE = """# --- Cell 7: smoke test through the tunnel (reachable, token required, full-run routes present) ---
+# Asks Cloudflare DNS first: looking the new name up too early makes this machine remember "not found".
 import requests, time
-for _ in range(10):                               # a new quick tunnel can take a few seconds to resolve
+host, h, last = URL.split("//")[1], None, "the new address is not in DNS yet"
+deadline = time.time() + 180
+while h is None and time.time() < deadline:
     try:
-        h = requests.get(f"{URL}/health", timeout=20); break
-    except requests.RequestException:
-        time.sleep(3)
-assert h.status_code == 200 and h.json().get("full_run"), h.text
-assert requests.get(f"{URL}/job/x/status", timeout=20).status_code == 401
-r = requests.get(f"{URL}/job/x/status", headers={"Authorization": f"Bearer {TOKEN}"}, timeout=20)
-assert r.status_code == 404, r.text               # unknown job, but the route and the token work
-print("tunnel OK:", URL)
+        dns = requests.get("https://cloudflare-dns.com/dns-query", params={"name": host, "type": "A"},
+                           headers={"accept": "application/dns-json"}, timeout=10).json()
+        if dns.get("Answer"):
+            reply = requests.get(f"{URL}/health", timeout=20)
+            if reply.status_code == 200:
+                h = reply; break
+            last = f"HTTP {reply.status_code}"
+    except (requests.RequestException, ValueError) as exc:
+        last = type(exc).__name__
+    time.sleep(5)
+if h is None:                                     # do not stop Run all: the PC may reach the tunnel anyway
+    print("Not reachable from this notebook yet:", last)
+    print(f"Open {URL}/health in your PC browser. If it shows ok:true, the app will work.")
+    print("If not, re-run Cell 6 (you get a new URL), then this cell.")
+else:
+    assert h.json().get("full_run"), h.text
+    assert requests.get(f"{URL}/job/x/status", timeout=20).status_code == 401
+    r = requests.get(f"{URL}/job/x/status", headers={"Authorization": f"Bearer {TOKEN}"}, timeout=20)
+    assert r.status_code == 404, r.text           # unknown job, but the route and the token work
+    print("tunnel OK:", URL)
 """
 
 KEEPALIVE = """# --- Cell 8: keep the node alive (Kaggle/Colab end the session when cells finish) ---
@@ -286,6 +308,71 @@ except KeyboardInterrupt:
 """
 
 
+DIRECT_INTRO = """# V3R direct run: one video on a free cloud GPU, no tunnel
+
+**Google Colab**
+1. Upload `yolo_rescue.onnx` (from your `V3R-4/models` folder) and your video to **Google Drive** (My Drive, not in a folder).
+2. Runtime -> Change runtime type -> **T4 GPU**, then **Run all**. Allow Google Drive when asked: the notebook reads
+   those two files and saves `V3R_result_....zip` next to them. It touches nothing else.
+
+**Kaggle:** add the two files with **Add Input -> Upload**, choose GPU T4 and Internet ON, then Run all. The result is under Output.
+"""
+
+DIRECT_FILES = """# --- Step 1: find the two files (nothing is installed until they are found) ---
+VIDEO = "disaster.mp4"          # the video's file name
+import glob, os, shutil, sys, time
+if shutil.which("nvidia-smi") is None:
+    raise SystemExit("No GPU: Colab -> Runtime -> Change runtime type -> T4 GPU;  Kaggle -> Settings -> Accelerator GPU T4")
+KAGGLE = os.path.isdir("/kaggle/working")
+if KAGGLE:
+    WORK, INPUT, SAVE = "/kaggle/working", "/kaggle/input", "/kaggle/working"
+else:
+    from google.colab import drive
+    drive.mount("/content/drive")
+    WORK, INPUT = "/content", "/content/drive/MyDrive"
+    SAVE = INPUT
+
+def find(pattern):
+    hits = glob.glob(f"{INPUT}/{pattern}") or glob.glob(f"{INPUT}/{'**' if KAGGLE else '*'}/{pattern}", recursive=KAGGLE)
+    if not hits:
+        raise SystemExit(f"{pattern} not found in {INPUT}. Upload it, wait until it has finished, then run this cell again.")
+    local = f"{WORK}/v3r_in_{os.path.basename(hits[0])}"
+    shutil.copy(hits[0], local)
+    print(f"found {hits[0]}  ({os.path.getsize(local) / 2**20:.1f} MB)")
+    return local
+
+detector, video = find("yolo_rescue*.onnx"), find(VIDEO)
+REPO_URL, REPO_BRANCH, REPO_DIR = "https://github.com/MARS3256/V3RSEMG.git", "v3r-4", f"{WORK}/V3RSEMG"
+MODEL = "solv3r"
+"""
+
+DIRECT_RUN = """# --- Step 3: run V3R on this GPU and save the result ---
+import os
+os.environ.setdefault("V3R_JOBS_ROOT", f"{WORK}/v3r_jobs")
+from recon_server.cloud import jobs
+start, name = time.time(), time.strftime("run_%Y%m%d_%H%M%S")
+job = jobs.get_job(name, create=True)
+shutil.copy(detector, job.root / jobs.INPUTS["detector"])
+shutil.copy(video, job.root / jobs.INPUTS["video"])
+jobs.start(job, {"recon_backend": "solv3r", "solv3r_preset": "L4", "dvlt_image_size": 504, "window_frames": 8,
+                 "keyframe_interval_s": 1.0, "debug_artifacts": "on", "splat_mode": "points"})
+seen, last = 0, ""
+while job.state not in ("done", "failed"):
+    time.sleep(2)
+    for m in jobs.messages_after(job, seen):
+        seen += 1
+        text = m.get("text") or m.get("message") or ""
+        if text and text != last:
+            last = text; print(f"[{time.time() - start:5.0f}s] {text}", flush=True)
+print(f"finished: {job.state}, exit code {job.exit_code}, {time.time() - start:.0f} seconds {job.error}")
+if job.exit_code != 0:
+    print((job.root / "worker.stderr.log").read_text()[-3000:])
+if job.state == "done":
+    out = shutil.copy(job.root / "result.zip", f"{SAVE}/V3R_result_{name}.zip")
+    print("RESULT SAVED:", out, f"({os.path.getsize(out) / 2**20:.0f} MB)")
+"""
+
+
 def _cell(kind: str, source: str) -> dict[str, object]:
     cell: dict[str, object] = {"cell_type": kind, "id": uuid.uuid4().hex[:8], "metadata": {}, "source": source}
     if kind == "code":
@@ -293,13 +380,12 @@ def _cell(kind: str, source: str) -> dict[str, object]:
     return cell
 
 
-def build() -> dict[str, object]:
-    """Return the notebook; every code cell must compile."""
-    codes = [PYTHON, CONFIG, SETUP, VERIFY, ADAPTERS, SERVER, TUNNEL, SMOKE, KEEPALIVE]
+def build(intro: str, codes: list[str]) -> dict[str, object]:
+    """Return a notebook; every code cell must compile."""
     for index, source in enumerate(codes):
         compile(source, f"<cell {index}>", "exec")
     return {
-        "cells": [_cell("markdown", INTRO), *(_cell("code", s) for s in codes)],
+        "cells": [_cell("markdown", intro), *(_cell("code", s) for s in codes)],
         "metadata": {
             "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
             "language_info": {"name": "python"},
@@ -311,9 +397,14 @@ def build() -> dict[str, object]:
 
 
 def main() -> None:
-    out = ROOT / "kaggle" / "v3r-cloud.ipynb"
-    out.write_text(json.dumps(build(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print("wrote", out)
+    notebooks = {
+        "v3r-cloud.ipynb": (INTRO, [PYTHON, CONFIG, SETUP, VERIFY, ADAPTERS, SERVER, TUNNEL, SMOKE, KEEPALIVE]),
+        "v3r-direct.ipynb": (DIRECT_INTRO, [DIRECT_FILES, SETUP.replace("Cell 2", "Step 2"), DIRECT_RUN]),
+    }
+    for name, (intro, codes) in notebooks.items():
+        out = ROOT / "kaggle" / name
+        out.write_text(json.dumps(build(intro, codes), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print("wrote", out)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,24 @@ Newest entry first. One entry per task card or meaningful work chunk.
 
 ---
 
+## 2026-12-30 — One id per person, faster mesh mode, tunnel-free notebook
+
+Status: done; people count still to be checked against the real number in disaster.mp4. Files changed: core/targets.py,
+worker/mapping.py, worker/report.py, app/outputs.py, scripts/build_nb.py, kaggle/*.ipynb, tests, docs/DECISIONS.md (D-026, D-027).
+Verification: ruff clean; pytest tests/ passes on Python 3.13.18; v3r-direct.ipynb ran on a Colab T4 (68 s, 16 keyframes).
+Next step: rerun disaster.mp4 and river.mp4 and compare the people count with a hand count.
+
+---
+
+## 2026-12-30 — Cloud notebook: wait for the tunnel before checking it
+
+Status: done. First Colab T4 run (Python 3.13.18): Cells 0-6 pass; Cell 7 looked up the tunnel name too early and failed.
+Files changed: scripts/build_nb.py, kaggle/v3r-cloud.ipynb (Cell 6 waits for the connection; Cell 7 asks Cloudflare DNS first,
+waits up to 3 minutes and no longer stops Run all).
+Next step: run a 30-60 s clip through the app.
+
+---
+
 ## 2026-12-30 — Cloud notebook on Colab: Python 3.13 and T4 precision
 
 Status: done in tests; still needs a real T4 run. Files changed: scripts/build_nb.py, kaggle/v3r-cloud.ipynb,

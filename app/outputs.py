@@ -16,7 +16,7 @@ class OutputChoice:
 
 OUTPUTS: tuple[OutputChoice, ...] = (
     OutputChoice("splats", "Gaussian splats (PLY/.splat)", {"splat_mode": "gaussians", "build_mesh": "off"}),
-    OutputChoice("mesh", "Textured mesh (GLB/PLY)", {"splat_mode": "gaussians", "build_mesh": "on"}),
+    OutputChoice("mesh", "Textured mesh (GLB/PLY)", {"splat_mode": "points", "build_mesh": "on"}),
     OutputChoice("points", "Point cloud (PLY)", {"splat_mode": "points", "build_mesh": "off"}),
 )
 

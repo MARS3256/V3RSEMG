@@ -41,7 +41,8 @@ def write_report(
     lines += ["", "## 3D windows", ""] + _window_summary(run.windows_csv())
     if mesh:
         lines += ["", "## Textured mesh", "", mesh]
-    lines += ["", f"## Rescue targets ({len(targets)})", "", "Distance and clock direction are from the launch point "
+    lines += ["", f"## Rescue targets ({len(targets)})", ""] + _people_line(run.detections_csv(), targets)
+    lines += ["Distance and clock direction are from the launch point "
               "(12 o'clock = top of the map).", ""]  # fmt: skip
     scale = rescue_geo.run_scale(run.root, units)
     rows = [
@@ -66,6 +67,21 @@ def write_report(
     return run.report_md()
 
 
+def _people_line(detections: Path, targets: list[Target]) -> list[str]:
+    """People as one id each, plus the most seen in one frame (there are at least that many)."""
+    people = {str(t.target_id) for t in targets if t.category == "human"}
+    if not people or not detections.exists():
+        return []
+    frames: dict[str, set[str]] = {}
+    with detections.open(encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            if row["target_id"] in people:
+                frames.setdefault(row["frame_index"], set()).add(row["target_id"])
+    most = max((len(ids) for ids in frames.values()), default=0)
+    return [f"**People: {len(people)}** (one id per person; most in a single frame: {most}). "
+            "x, y, z is where each was last seen.", ""]  # fmt: skip
+
+
 def _window_summary(path: Path) -> list[str]:
     """Return report lines summarising windows.csv (latency mean/p95, alignment error)."""
     if not path.exists():
@@ -80,7 +96,7 @@ def _window_summary(path: Path) -> list[str]:
     summary = [
         ("windows", str(len(rows))),
         ("accepted", str(sum(r["accepted"] == "1" for r in rows))),
-        ("Deja View ms mean / p95", _mean_p95(recon)),
+        ("3D engine ms per window, mean / p95", _mean_p95(recon)),
         ("alignment RMSE / depth mean / p95", _mean_p95(errors, digits=4)),
         ("rejection reasons", "; ".join(reasons) or "none"),
     ]

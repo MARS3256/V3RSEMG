@@ -101,6 +101,7 @@ def test_people_and_dog_land_at_true_positions_in_metres(tmp_path: Path, engine:
         assert abs(float(match[0]["z"])) < 0.5
     run = tmp_path / "runs" / "run_test"
     assert (run / "report.md").read_text(encoding="utf-8").count("| human |") == 3
+    assert "**People: 3** (one id per person; most in a single frame: " in (run / "report.md").read_text("utf-8")
     assert list((run / "cloud").glob("window_*.ply")) and list((run / "detect").glob("*.jpg"))
     bundle = sorted((run / "bundle").glob("*.npz"))
     if engine == "dvlt":

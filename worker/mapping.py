@@ -17,7 +17,7 @@ from core.ground import GroundFitError, LevelFrame, fit_plane_trimmed, level_fra
 from core.localize import box_to_grid, locate_box, model_grid
 from core.targets import Sighting, TargetTracker
 from worker.live_settings import LiveSettings
-from worker.records import PlacedDetection, WindowOutcome, WindowPlan
+from worker.records import PlacedDetection, RescueDetection, WindowOutcome, WindowPlan
 
 _GROUND_SAMPLE = 20000
 
@@ -129,7 +129,8 @@ class GlobalMap:
         right = sim.rotation @ recon.c2w[0, :, 0].astype(np.float64)
         self.level = level_frame(plane, centres, right, self.settings.flight_altitude_m)
         view = np.median(np.linalg.norm(ground_points[::step] - centres[0], axis=1)) * self.level.transform.scale
-        self.tracker = TargetTracker(self.settings.target_merge_ratio * max(self.level.flight_height, 0.5 * view))
+        radius = self.settings.target_merge_ratio * max(self.level.flight_height, 0.5 * view)
+        self.tracker = TargetTracker(radius, metric=self.settings.flight_altitude_m > 0.0)
 
     def _cloud(self, world: NDArray[np.float64], recon: Recon, new_from: int) -> tuple[NDArray, NDArray]:
         """Return confident, evenly subsampled points and colours of the new frames, levelled."""
@@ -154,29 +155,20 @@ class GlobalMap:
         for slot in range(plan.new_from, len(plan.frames)):
             frame = plan.frames[slot]
             grid = model_grid(frame.width, frame.height, recon.image_size, recon.patch_size, recon.stretch)
+            found: list[tuple[RescueDetection, Sighting]] = []
             for rescue in frame.detections:
-                location = locate_box(world[slot], recon.conf[slot], box_to_grid(rescue.detection.box, grid), inner)
+                det = rescue.detection
+                location = locate_box(world[slot], recon.conf[slot], box_to_grid(det.box, grid), inner)
                 if location is None:
                     placed.append(PlacedDetection(frame, rescue, None, None, 0.0))
                     continue
                 x, y, z = (float(v) for v in self.level.transform.apply(location.position))
                 extent = location.extent * self.level.transform.scale
-                det = rescue.detection
-                target = self.tracker.add(
-                    Sighting(
-                        rescue.category,
-                        det.label,
-                        det.confidence,
-                        x,
-                        y,
-                        z,
-                        extent,
-                        frame.t_s,
-                        frame.frame_index,
-                        rescue.snapshot,
-                    )
-                )
-                placed.append(PlacedDetection(frame, rescue, target, (x, y, z), extent))
+                found.append((rescue, Sighting(rescue.category, det.label, det.confidence, x, y, z, extent,
+                                               frame.t_s, frame.frame_index, rescue.snapshot)))  # fmt: skip
+            targets = self.tracker.add_frame([s for _, s in found])  # the whole frame at once: one id each
+            for (rescue, s), target in zip(found, targets, strict=True):
+                placed.append(PlacedDetection(frame, rescue, target, (s.x, s.y, s.z), s.extent))
         return placed
 
     def _remember_tail(self, plan: WindowPlan, world: NDArray, recon: Recon, centres: NDArray) -> None:
