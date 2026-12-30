@@ -477,3 +477,23 @@ Result: 4 ids, none shared: 3 confirmed + 1 possible. The regression test uses t
 
 **Limits:** people in the same clothes or uniform are told apart by position only. Colour never identifies a person.
 False "boat" boxes on metal roofs remain (detector); untick boat in "What to find" when there is no water.
+
+## D-030 People are counted per boat, by following the boat in the picture
+
+**Problem:** river.mp4 (rafts, 18 s) gave 63 people at 1 look/s and 86 at 4 looks/s. People in a moving raft sit close, dress
+alike and move with it, so 3D tracking gives them new ids. More looks made it worse.
+
+**Decision:** `core/crews.py` reads the run's own detections.csv. It follows each boat in the picture and keeps the most people
+seen on it at one moment (reached in two looks). People outside boats are counted once: 3D ids are joined when one followed
+box had both and they were never in the same frame. Weak shapes wider than tall are "possible", never hidden (a rock or
+somebody lying down). Boats narrower than 10 % of the picture are reported as "N or more". Runs without people on boats keep
+the old line. 3D ids, the target table and the live app count are unchanged.
+
+**Result on the recorded detections:** 86 -> 17 (near raft 7, by eye 7; far rafts 4 and 3, by eye about 7 each; bank 2; one
+rock). At 1 look/s: 63 -> 18. disaster.mp4 has no people on boats, so its line does not change.
+
+**Limits:** far rafts are undercounted; the real total is about 30 to 35. Tuned on one river video.
+
+**Tried and rejected:** zooming in on each boat (still 2 to 4 people on far rafts, and people seen on a rock); adding the words
+"rock", "boulder", "metal roof" to the detector (animal boxes 13 -> 12 in 10 frames); a stricter animal confidence (a rock
+scored 0.78 as "dog"). Animals are reported as "to check", and v3r-direct.ipynb has ANIMALS = False.

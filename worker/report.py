@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from core import rescue_geo
+from core.crews import PeopleCount, Seen, count_people
 from core.debugio import RunFolder
 from core.targets import Target
 
@@ -42,6 +43,7 @@ def write_report(
     if mesh:
         lines += ["", "## Textured mesh", "", mesh]
     lines += ["", f"## Rescue targets ({len(targets)})", ""] + _people_line(run.detections_csv(), targets)
+    lines += _animals_line(targets)
     lines += ["Distance and clock direction are from the launch point "
               "(12 o'clock = top of the map).", ""]  # fmt: skip
     scale = rescue_geo.run_scale(run.root, units)
@@ -74,6 +76,9 @@ def _people_line(detections: Path, targets: list[Target]) -> list[str]:
     possible = [str(t.target_id) for t in humans if not t.confirmed]
     if not humans or not detections.exists():
         return []
+    count = _count(detections)
+    if count.crews:
+        return _boats(count)
     frames: dict[str, set[str]] = {}
     with detections.open(encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
@@ -85,6 +90,42 @@ def _people_line(detections: Path, targets: list[Target]) -> list[str]:
         line += f" + {len(possible)} possible = up to {len(people) + len(possible)}"
         line += f" (possible: seen once with low confidence, please check id {', '.join(possible)})"
     return [line + ". x, y, z is where each was last seen.", ""]
+
+
+def _animals_line(targets: list[Target]) -> list[str]:
+    """Animals are never stated as certain: the detector calls some rocks 'cow' or 'dog' with confidence 0.78."""
+    count = sum(t.category == "animal" for t in targets)
+    return [f"**Animals: {count} to check** (rocks are often taken for animals; look at the pictures).", ""] * (
+        count > 0
+    )
+
+
+def _count(detections: Path) -> PeopleCount:
+    """Count people per boat and outside boats from detections.csv."""
+    with detections.open(encoding="utf-8") as handle:
+        return count_people(
+            Seen(float(r["t_s"]), r["category"], float(r["confidence"]),
+                 (float(r["x0"]), float(r["y0"]), float(r["x1"]), float(r["y1"])), r["target_id"])
+            for r in csv.DictReader(handle)
+        )  # fmt: skip
+
+
+def _boats(count: PeopleCount) -> list[str]:
+    """People per boat, then people elsewhere; far boats are marked because their count is a minimum."""
+    aboard = sum(c.people for c in count.crews)
+    line = f"**People: {count.total}** ({aboard} on {len(count.crews)} boats + {len(count.alone)} elsewhere)"
+    if count.possible:
+        line += f" + {len(count.possible)} possible, please check id {', '.join(ids[0] for ids in count.possible)}"
+    rows = [
+        (f"Boat {n}", f"{c.people} or more" if c.far else c.people, "far away: fly closer to count" if c.far else "")
+        for n, c in enumerate(count.crews, 1)
+    ]
+    rows += [("Elsewhere: id " + " = ".join(ids), 1, "") for ids in count.alone]
+    notes = "Boats run left to right as last seen; the count is the most people seen on a boat at one moment."
+    if count.boats_unmanned:
+        notes += f" {count.boats_unmanned} more boat(s) with nobody seen: empty, too far away, or a rock."
+    notes += " In the table below one person on a moving boat can have several ids."
+    return [line, "", *_table(("where", "people", "note"), rows), "", notes, ""]
 
 
 def _window_summary(path: Path) -> list[str]:

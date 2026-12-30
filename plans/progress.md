@@ -4,6 +4,14 @@ Newest entry first. One entry per task card or meaningful work chunk.
 
 ---
 
+## 2026-12-30 — People per boat: river.mp4 86 -> 17
+
+Status: done on recorded detections; confirm with a Colab rerun. Files changed: core/crews.py, core/boxes.py, worker/report.py,
+scripts/build_nb.py, kaggle/v3r-direct.ipynb, tests/test_crews.py, docs/DECISIONS.md (D-030). Verification: ruff clean, pytest tests/ passes.
+Next step: rerun river.mp4 and compare with a hand count per raft; far rafts need a closer flight or a larger detector.
+
+---
+
 ## 2026-12-30 — People count: 10 -> 7 -> 3 + 1 possible (4 people in the frames; D-029 adds clothing colour)
 
 Status: done on replayed positions; confirm with a Colab rerun. Files changed: core/targets.py, worker/mapping.py,

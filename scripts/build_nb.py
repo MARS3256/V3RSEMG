@@ -320,6 +320,7 @@ DIRECT_INTRO = """# V3R direct run: one video on a free cloud GPU, no tunnel
 
 DIRECT_FILES = """# --- Step 1: find the two files (nothing is installed until they are found) ---
 VIDEO = "disaster.mp4"          # the video's file name
+ANIMALS = True                  # False = people, boats, vehicles only (rocky places: rocks look like animals)
 import glob, os, shutil, sys, time
 if shutil.which("nvidia-smi") is None:
     raise SystemExit("No GPU: Colab -> Runtime -> Change runtime type -> T4 GPU;  Kaggle -> Settings -> Accelerator GPU T4")
@@ -354,6 +355,11 @@ start, name = time.time(), time.strftime("run_%Y%m%d_%H%M%S")
 job = jobs.get_job(name, create=True)
 shutil.copy(detector, job.root / jobs.INPUTS["detector"])
 shutil.copy(video, job.root / jobs.INPUTS["video"])
+if not ANIMALS:
+    import json
+    classes = json.load(open(f"{REPO_DIR}/worker/rescue_classes.json", encoding="utf-8"))
+    classes["labels"] = {word: kind for word, kind in classes["labels"].items() if kind != "animal"}
+    json.dump(classes, open(job.root / jobs.INPUTS["class_map"], "w", encoding="utf-8"))
 jobs.start(job, {"recon_backend": "solv3r", "solv3r_preset": "L4", "dvlt_image_size": 504, "window_frames": 8,
                  "keyframe_interval_s": 1.0, "debug_artifacts": "on", "splat_mode": "points"})
 seen, last = 0, ""
