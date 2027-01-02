@@ -4,6 +4,78 @@ Newest entry first. One entry per task card or meaningful work chunk.
 
 ---
 
+## 2026-01-02 — Paper restructured to pipeline-first (v2), literature expanded, glossary added
+
+Status: draft v2 written. User feedback addressed: (a) the paper now centers the end-to-end pipeline
+novelty (streaming drone video -> 3D -> people/tracks -> height-aware route) instead of only the
+methodology components; (b) math restored to academic level (Eq. 1 looped update S_(k+1)=U(S_k,{F_i};W),
+Eqs. 2-4 per-instance centroid/extent/distance, Eq. 5 height step rule |h_a-h_b|<=s_max, plus the A*
+f(n)=g(n)+h(n) formulation); (c) a new Glossary section (Section 8) added before References, grouped by
+purpose: datasets/benchmarks, models/methods/systems, math/algorithm quantities, hardware/compute/deployment,
+and application/domain terms; (d) `literature.md` rewritten around pipeline stages S0-S7 with the previous
+paper's references [1]-[8] carried forward for continuity and the new end-to-end pipeline work added.
+New pipeline papers researched this round: Madhiha et al. flood depth/SAR pipeline (arXiv:2612.18392, with
+real numbers: RF-DETR-Medium 67.2 mAP@50-95, YOLO11l-seg 156 FPS, 5,021-image corpus; and its explicit
+limitation that depth is relative/pseudo-metric and path planning is deferred to post-processing, which is our
+gap), Human3R (ICLR 2026, arXiv:2510.06219; ~15 FPS, ~8 GB VRAM on RTX 4090, trained on one 48GB GPU one day;
+EMDB-2 WA-MPJPE 112.2 vs WHAM 135.6), ODHSR (CVPR 2025, arXiv:2504.13167), SAFE-Net (CVPRW 2026, UAV-SURV 6,122
+images, +10.9% mAP with -33.8% params), On-the-Fly3R, UAV 3DGS pipeline (4-7% of offline quality), the real-time
+VIO orthomosaic pipeline, UAV-cloud-IR SAR, and AI UAV clusters, plus the human reconstruction family
+(TagSplat, ShapeGaussian, HumanSplatHMR, EasyRet3D, CoGS, two surveys). Previous-paper PDF was read with PyMuPDF
+(installed) and its reference list (19 entries, incl. MASt3R-Fusion, Speed3R, SCARF-SLAM, DROID-SLAM, MapAnything)
+was carried forward. `paper.md` is now ~796 lines, 9 sections + glossary, 50 references with 3 reserved placeholders;
+checks: 0 em dashes, all cited numbers defined, all defined numbers cited. Known follow-ups: YOPO-Nav is in
+`literature.md` but uncited in `paper.md` (needs a sentence in 2.4 or removal); [24]/[28]/[31] are reserved
+placeholders to remove when numbering is finalized; several engine numbers remain TBD/VERIFY pending full-table reads.
+Next step: verify remaining TBD/VERIFY cells from source tables, decide YOPO-Nav, then generate the 10 figures and
+convert to LaTeX.
+
+---
+
+## 2026-01-02 — Repo rename + 3D pathfinding research + plan (v1 design)
+
+Status: rename done, research done, plan v1 written (not implemented). Files changed:
+GitHub repo `MARS3256/V3RSEMG` → `MARS3256/V3R-Rescue-Mapper` (via `gh repo rename`);
+local `origin` updated to the new URL; `README.md` header now the full title the user gave
+("V3R-Rescue-Mapper: Video to 3D reconstruction for Disaster Mapping and 3D pathfinding for rescue
+operation"), clone URL and Releases link updated, step 8 rewritten to 3D pathfinding over the
+reconstructed surface. `V3RSEMG` kept as the name of the legacy research pipeline (integration doc,
+bundle format, compare reports) — not renamed. New plan: `.kilo/plans/1798887235-...md`.
+Research: web search of 2025-2026 work (arXiv 2609.36543 TUDF+3D A*+clearance smoothing; Tang 2026
+IET weighted traversability graph for multi-level point clouds; arXiv 2512.09903 YOPO-Nav 3DGS graphs
+from one-pass video; Splat-Nav IEEE 2025; GaussNav TPAMI 2025; SAGE-3D arXiv 2510.21307; HCOA*
+arXiv 2505.03128; arXiv 2605.17302 Z-connected weighted A*; arXiv 2610.13849 HorizonNav RRT;
+terrain A* BIGDAC 2026). Key design input: height-independent routing (no flat-plane assumption),
+so v1 = height-aware 2.5D grid with Δz-gated 8-neighbour A*; v2 = traversability graph/3D A* +
+clearance-aware smoothing. No code changed; no tests run. Next step: user answers the 4 open
+questions (units/scale, v1 shape, target priority, obstacle rule) before implementation.
+
+Verification: `gh repo view` confirms `MARS3256/V3R-Rescue-Mapper`; `git remote -v` shows the new
+origin; `ruff check README.md` passes. `pytest -x -q` cannot run here: pre-existing
+`ModuleNotFoundError: cv2` in `app/map_render.py` (pulled in by `tests/test_app.py`) plus a pyproject
+`timeout` addopt needing the uninstalled `pytest-timeout`. Neither is caused by these doc changes.
+
+---
+
+## 2026-01-02 — Paper draft + literature tracker (docs/paper/)
+
+Status: draft written, not yet converted to LaTeX, not yet full-text verified. Files created/changed:
+`docs/paper/literature.md` (NEW, 358 lines, 27 references, 21 `[VERIFY]` markers, tracks where each
+paper is used by section/para) and `docs/paper/paper.md` (NEW, ~663 lines) with the 8 requested
+parts: abstract, research gap, methodology (10 figure placeholders with content + generation prompts,
+math for the Solv3R loop and the height-aware A* grid, engine swap-in), results (Tables I-IV covering
+the end-to-end matrix, engine justification, people ID, and pathfinding; plus a qualitative cost
+structure in §5.3), discussion (novelty vs. off-the-shelf, why no training/fine-tuning, cost and
+sustainability/SDG), future work, conclusion, and 27 IEEE-style references. Checks run: 0 em dashes;
+all 27 references present in Section 8 and all 27 cited in text (verified with a python script that was
+then removed). Key honest limits recorded: no re-measurement of engine accuracy; Delta3R 10K-frame claim
+and several numeric cells marked `[VERIFY]`/`TBD`; YOLO-World LVIS numbers are as reported in [13].
+Known gap carried from the repo: aerial-altitude detector accuracy is an unverified TODO (repo TODO-119),
+so no aerial accuracy claim is made. Next step: verify `[VERIFY]` cells by reading the source tables,
+then generate the 10 figures and convert to LaTeX.
+
+---
+
 ## 2026-12-30 — People per boat: river.mp4 86 -> 17
 
 Status: done on recorded detections; confirm with a Colab rerun. Files changed: core/crews.py, core/boxes.py, worker/report.py,
