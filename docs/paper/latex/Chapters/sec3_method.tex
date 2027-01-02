@@ -1,42 +1,53 @@
+\begin{multicols}{2}
 \section{Methodology}
 \label{sec:method}
 
 V3R-Rescue-Mapper is structured as a modular sequence of seven stages in which each stage consumes the typed output contract of its predecessor. Throughout this section, we distinguish between existing released models and the integration, gating, and height-aware planning rules introduced by this work.
 
+
 \subsection{System Overview and Stage Map}
 Fig.~\ref{fig:overview} illustrates the end-to-end pipeline. The seven stages are: (1)~acquire video or a live stream; (2)~select sharp, non-redundant keyframes; (3)~detect rescue-relevant classes in 2D; (4)~reconstruct 3D geometry and camera poses with a swappable looped-transformer engine; (5)~chain windows into a single leveled map and verify metric scale; (6)~lift 2D detections into 3D and fuse repeated sightings into stable targets; and (7)~build a height-aware planning surface and compute a route to the selected target.
 
-\begin{figure}[tbp]
+\end{multicols}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.98\textwidth]{fig_overview_pipeline.jpg}
     \caption{End-to-end V3R-Rescue-Mapper pipeline overview. Seven stages map drone video (plus optional IMU/GPS or altitude reference) into a shared 3D map, fused rescue targets, and a height-aware route. Dashed feedback indicates replanning when new geometry arrives.}
     \label{fig:overview}
 \end{figure}
+\begin{multicols}{2}
 
 Crucially, the map produced by Stage~5 is shared by both Stage~6 (target lifting) and Stage~7 (route planning). Consequently, swapping the detector does not trigger re-reconstruction, and changing planner parameters does not require re-running detection or 3D inference. Every run writes its engine identifier, configuration thresholds, and timing statistics to a run manifest (\texttt{run\_YYYYMMDD\_HHMMSS/report.md}) for full reproducibility.
+
 
 \subsection{Keyframe Selection from a Stream}
 Fig.~\ref{fig:keyframe} depicts the keyframe selection and backpressure logic. Frames from a video file or live stream (RTSP/RTMP) are read sequentially and filtered at a target sampling interval (default: 1~frame/s). Each candidate frame must pass a sharpness check (blur variance $\ge \tau_{\mathrm{blur}}$) and a visual novelty gate ($\ge \tau_{\mathrm{nov}}$) so redundant or motion-blurred frames are discarded before heavy GPU inference. For offline file inputs, the reader pauses when the bounded queue is full (lossless backpressure). For live streams, the oldest pending frames are dropped on overflow and the exact drop count is logged. Passing the \emph{same} keyframe set to both detection and reconstruction guarantees that a target's pixels and its 3D points originate from identical camera views.
 
-\begin{figure}[htbp]
+\end{multicols}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.96\textwidth]{mermaid_keyframe.png}
     \caption{Keyframe selection and queue backpressure flowchart (rendered from Mermaid source \texttt{Figures/mermaid\_keyframe.mmd}). File sources apply backpressure; live sources drop the oldest queued frames and record the drop count.}
     \label{fig:keyframe}
 \end{figure}
+\begin{multicols}{2}
+
 
 \subsection{Open-Vocabulary 2D Detection}
 Each selected keyframe passes to YOLO-World~\cite{cheng2024yoloworld} executed via ONNX Runtime (no PyTorch dependency in the detection worker), conditioned on a user-editable text prompt list (default: \emph{person}, \emph{animal}, \emph{vehicle}, \emph{boat}, and \emph{tree}). RepVL-PAN re-parameterization fuses the text embeddings into efficient convolutional layers, enabling real-time zero-shot detection without retraining when mission requirements change. Detections exceeding the confidence threshold are exported as typed bounding boxes, class labels, and scores. While domain-specialized closed-vocabulary models such as SAFE-Net~\cite{sivapuram2026safenet} and RF-DETR-Seg-Medium~\cite{madhiha2026flood} achieve higher recall on fixed flood classes, keeping 2D detection decoupled allows either paradigm to be dropped in behind the same interface.
 
+
 \subsection{3D Reconstruction: Looped Transformer as a Multi-View Solver}
 The reconstruction stage converts a window of keyframes into per-frame 3D point maps, confidence/validity masks, camera-to-world matrices, and (optionally) dense depth and intrinsics. Our default engine is \textbf{Solv3R}~\cite{kwak2026solv3r} (Fig.~\ref{fig:solv3r_arch}), a 3D looped transformer that learns to continue solving multi-view geometry from its current state.
 
-\begin{figure}[htbp]
+\end{multicols}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.96\textwidth]{ext_solv3r_method.png}
     \caption{Solv3R solver architecture reproduced from Kwak~\etal~\cite{kwak2026solv3r} (arXiv:2611.02857v2, Fig.~4). A stationary transformer block repeatedly updates the multi-view state via frame-wise and global attention, initial-state injection, and state normalization, allowing solved views to be reused as a compact KV cache.}
     \label{fig:solv3r_arch}
 \end{figure}
+\begin{multicols}{2}
 
 \textbf{Iterative update formulation.} Unlike single-pass feed-forward predictors or strictly sequential recurrent models, Solv3R defines an iteration-independent stationary update operator $\mathcal{U}$ with weights $W$ shared across every iteration $k$:
 \begin{equation}
@@ -52,8 +63,9 @@ with default threshold $\gamma = 0.02$, small numerical stabilizer $\varepsilon 
 
 \textbf{Alternative looped and streaming engines.} D\'ej\`a View~\cite{burzio2026dejaview} (Fig.~\ref{fig:dejaview_arch}) applies a single weight-tied transformer block for $K$ refinement steps where $K$ acts as an inference-time compute knob (though its step-conditioned gates restrict KV-cache reuse across refinement stages). Delta3R~\cite{liu2026delta3r} (Fig.~\ref{fig:delta3r_arch}) factorizes temporal memory into Frame-wise Delta Attention (FDA) and anchored sliding-window attention to maintain bounded GPU memory over 10{,}000-frame streams. Memor~\cite{keetha2026memor} encodes views into a 6\,B-parameter shared scene memory queried by task-specific decoders. All four engines can sit behind our common reconstruction output contract.
 
-\begin{figure}[htbp]
-    \centering
+\end{multicols}
+\begin{figure}[H]
+\centering
     \begin{subfigure}[b]{0.95\textwidth}
         \centering
         \includegraphics[width=\textwidth]{ext_dejaview_method.png}
@@ -70,8 +82,10 @@ with default threshold $\gamma = 0.02$, small numerical stabilizer $\varepsilon 
     \caption{Alternative swappable 3D reconstruction backbones reproduced from their primary papers for direct architectural comparison with Solv3R (Fig.~\ref{fig:solv3r_arch}).}
     \label{fig:alt_engines}
 \end{figure}
+\begin{multicols}{2}
 
 \textbf{Optional visualization surfaces.} When depth and intrinsics are available, valid pixels can additionally be fused via TSDF fusion and QEM decimation into a textured mesh (for Blender visualization) or unprojected into anisotropic Gaussians (mean at the 3D point, normal estimated from neighboring depths, opacity from confidence) for novel-view inspection. Neither visualization layer alters the point-based map consumed by the route planner.
+
 
 \subsection{Map Chaining, Leveling, and Metric-Scale Gate}
 Long flights are processed in overlapping windows. Because adjacent windows share keyframes, overlapping 3D points yield two coordinate estimates of the same scene structure. We align each new window to the global map frame using a similarity transform $\Sim$ with uniform scale $s \in \mathbb{R}_{>0}$, rotation $\mathbf{R} \in \SO$, and translation $\mathbf{t} \in \mathbb{R}^3$:
@@ -81,14 +95,17 @@ Long flights are processed in overlapping windows. Because adjacent windows shar
 \end{equation}
 Windows whose overlap alignment RMSE exceeds $\tau_{\mathrm{rmse}}$ are rejected and logged rather than corrupting the map (Fig.~\ref{fig:metric_gate}). The first accepted window establishes the coordinate origin, and a leveling step aligns gravity/ground normal to $+Z$ so elevation corresponds directly to the vertical axis. Related window-chaining and sensor-anchoring strategies appear in~\cite{zhang2026scarf,zhou2025mast3rfusion,keetha2025mapanything,shen2026onthefly3r}.
 
-\begin{figure}[htbp]
+\end{multicols}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.96\textwidth]{mermaid_metric_chaining.png}
     \caption{Map chaining, $\Sim$ alignment, Z-up leveling, and metric-scale safety gate (Mermaid source: \texttt{Figures/mermaid\_metric\_chaining.mmd}). Without a valid metric reference, the map is tagged \texttt{RELATIVE} and metric route emission is blocked.}
     \label{fig:metric_gate}
 \end{figure}
+\begin{multicols}{2}
 
 \textbf{Metric-scale gate.} Monocular feed-forward reconstruction recovers geometry only up to an unknown global scale and can accumulate drift over long sequences~\cite{wang2026mirage,lozano2026vi3,lu2026consca}. In V3R-Rescue-Mapper, metric scale is enforced as a hard precondition rather than assumed: the map is certified \texttt{METRIC} only when a trusted scale reference exists (pilot altitude, onboard telemetry, or an explicit two-point user measurement). Otherwise, coordinates remain \texttt{RELATIVE} and the planner refuses to output a metric route, emitting a clear diagnostic reason instead of guessing.
+
 
 \subsection{3D Target Lifting and Multi-View Fusion}
 Fig.~\ref{fig:lifting} summarizes how 2D detections become persistent 3D rescue targets. Given a valid detection bounding box $i$ and the set of confident reconstructed 3D points $P_i \subset \mathbb{R}^3$ projecting inside it, prior flood-SAR work~\cite{madhiha2026flood} computes the arithmetic centroid $\bm{\gamma}_i$, axis-aligned extent $\bm{\delta}_i$, and camera-relative distance $\rho_i$ as:
@@ -104,12 +121,15 @@ To resist background bleed and depth outliers near bounding-box edges (such as t
 \end{equation}
 while retaining $\bm{\delta}_i$ for coarse target scale and $\rho_i = \|\bm{\mu}_i\|_2$ (or distance from the rescue base) for operator triage. Coordinates inherit the map's scale flag (\texttt{METRIC} or \texttt{RELATIVE}). Repeated sightings across \emph{different} frames merge into a single tracked target when their 3D positions lie within a class-specific distance threshold (with a time-aware rule for moving classes such as people, vehicles, and boats). Two same-class detections appearing in the \emph{same} frame are never merged, preventing nearby victims from collapsing into a single pin. Each fused target stores category, aggregated confidence, 3D position, extent, sighting count, and cropped reference photo.
 
-\begin{figure}[htbp]
+\end{multicols}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.96\textwidth]{fig_detection_lifting.jpg}
     \caption{2D open-vocabulary detection, 3D point lifting, and multi-view target fusion. (a)~YOLO-World detects user-prompted rescue classes in aerial keyframes via ONNX Runtime. (b)~Points inside the 2D box are lifted into 3D to estimate the robust median position $\bm{\mu}_i$ (Eq.~\eqref{eq:median}), extent $\bm{\delta}_i$ (Eq.~\eqref{eq:extent}), and distance $\rho_i$ (Eq.~\eqref{eq:dist}). (c)~Observations from distinct viewpoints ($t_1, t_2, t_3$) fuse into one target, while simultaneous same-frame detections remain strictly separate.}
     \label{fig:lifting}
 \end{figure}
+\begin{multicols}{2}
+
 
 \subsection{Height-Aware Route Planning Surface}
 Standard 2.5D planners often fit a single ground plane or collapse geometry to a binary obstacle mask, which can smear walls into traversable slopes or discard genuine ramps. Instead, Stage~7 builds a regular 2D grid directly over the leveled 3D map and records the empirical elevation distribution of every cell $c$ containing point set $P_c$: point count $|P_c|$, median height $h_c$, vertical spread (high minus low quantile), minimum height, and maximum height.
@@ -121,12 +141,14 @@ Standard 2.5D planners often fit a single ground plane or collapse geometry to a
 \end{equation}
 where $\smax$ is the maximum allowable step height for a ground responder (or UGV). When $|h_a - h_b| > \smax$, the edge is deleted, turning walls, rubble faces, and cliff edges into impassable barriers while keeping gradual ramps connected (Fig.~\ref{fig:height_grid}). A cell is additionally marked blocked when it has insufficient point support or contains a vertical standing cluster rising sharply above local ground. Cells near abrupt elevation transitions or low point density incur a traversal penalty so routes favor well-observed, stable surfaces.
 
-\begin{figure}[htbp]
+\end{multicols}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.96\textwidth]{fig_height_aware_grid.jpg}
     \caption{Height-aware route surface versus flat-plane assumption. (a)~Top-down 8$\times$8 grid illustrating walkable (green), blocked wall/rubble (red), and uncertain/sparse (amber) cells, dashed cliff edges exceeding $\smax$, and the A* route detouring safely from start $\mathbf{S}$ to goal $\mathbf{G}$. (b)~Elevation cross-section contrasting the height-aware path (solid teal, traversing the ramp where $|h_a-h_b|\le \smax$ and stopping before the wall where $|h_a-h_b|>\smax$) against a flat-plane error (dashed red) cutting through the wall.}
     \label{fig:height_grid}
 \end{figure}
+\begin{multicols}{2}
 
 \textbf{Admissible A* search and route output.} Over the graph defined by Eq.~\eqref{eq:step}, A* expands nodes ordered by total estimated cost:
 \begin{equation}
@@ -135,19 +157,23 @@ where $\smax$ is the maximum allowable step height for a ground responder (or UG
 \end{equation}
 where $g(n)$ is the accumulated path cost from the start cell (Euclidean step length, i.e., $1$ cardinal / $\sqrt{2}$ diagonal, multiplied by cell resolution plus local terrain penalties) and $h(n)$ is the admissible straight-line heuristic to the goal cell. The emitted route is an ordered sequence of 3D waypoints carrying real per-cell heights $h_c$, total path length, and status (\texttt{FOUND} or \texttt{NO\_ROUTE} with diagnostic reason). When no valid path exists, the planner \emph{never} falls back to a straight line. Future upgrades can smooth the polyline with safe polytope corridors or TUDF clearance optimization~\cite{chen2025splatnav,yu2026tudf}.
 
+
 \subsection{Swappable Contracts, Complexity, and Reproducibility}
 Because reconstruction, detection, mapping, and planning communicate solely through typed interfaces (Fig.~\ref{fig:swap}), Solv3R~\cite{kwak2026solv3r}, D\'ej\`a View~\cite{burzio2026dejaview}, Memor~\cite{keetha2026memor}, and Delta3R~\cite{liu2026delta3r} can be exchanged without modifying downstream stages, and YOLO-World~\cite{cheng2024yoloworld} can be replaced by aerial-specialized detectors~\cite{sivapuram2026safenet,madhiha2026flood}.
 
-\begin{figure}[htbp]
+\end{multicols}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.92\textwidth]{mermaid_engine_swap.png}
     \caption{Modular plug-in architecture enforcing fixed output contracts across 3D reconstruction engines and 2D detectors (Mermaid source: \texttt{Figures/mermaid\_engine\_swap.mmd}).}
     \label{fig:swap}
 \end{figure}
+\begin{multicols}{2}
 
 \textbf{Complexity and determinism.} Constructing the height grid takes $\mathcal{O}(|P|)$ time plus per-cell quantile sorting, and worst-case A* complexity is exponential in graph depth though fast in practice with an admissible heuristic on open disaster maps. Crucially, the route-planning stage is \emph{fully deterministic} for an identical map and configuration (Fig.~\ref{fig:repro}): neighbor expansion order and heap tie-breaking are fixed with zero randomness. Because floating-point execution in 3D reconstruction can differ slightly across hardware backends (DirectML vs.\ CPU vs.\ CUDA), every run persists its engine tag, backend, and parameters alongside its outputs.
 
-\begin{figure}[htbp]
+\end{multicols}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.95\textwidth]{mermaid_reproducibility.png}
     \caption{Deterministic planning and run-logging workflow ensuring identical routes for fixed map snapshots and configurations (Mermaid source: \texttt{Figures/mermaid\_reproducibility.mmd}).}

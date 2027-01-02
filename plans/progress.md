@@ -4,6 +4,43 @@ Newest entry first. One entry per task card or meaningful work chunk.
 
 ---
 
+## 2027-01-02 — Reverted hyphenation override
+
+Status: done. Removed the hyphenation/tolerance block from `ieeev3r.sty` because disabling hyphenation caused words to overrun into the adjacent column; default LaTeX hyphenation restored. Verified with Tectonic (21 pages) and `pymupdf` (no text block exceeds the right text boundary). Next step: none.
+
+---
+
+## 2027-01-02 — Abstract full width, no hyphenation, chapter dividers, glossary hidden
+
+Status: done. Files changed: `docs/paper/latex/main.tex`, `docs/paper/latex/ieeev3r.sty`, `docs/paper/latex/Chapters/abstract.tex`, `docs/paper/latex/main.pdf`.
+- Abstract and Index Terms now render full width in one column (removed their `multicols` wrapper).
+- Disabled hyphenation globally with `\hyphenpenalty=10000`, `\exhyphenpenalty=10000`, `\lefthyphenmin/\righthyphenmin=100`, and added `\tolerance=2000`, `\emergencystretch=3em` for justified whole-word lines.
+- Added full-width horizontal rule via `\chapterdivider` before each chapter input (Sections I–VII).
+- Commented out `\input{./Chapters/sec8_glossary}` (kept the code); glossary file untouched.
+- **Verification:** Tectonic exited 0, 21 pages; `pymupdf` confirmed the abstract spans the full text width, no line ends with a hyphen, full-width chapter rules exist, and no Glossary text appears in the PDF. Next step: none.
+
+---
+
+## 2027-01-02 — Balanced mini-page columns between inline figures/tables
+
+Status: done. Files changed: `docs/paper/latex/main.tex`, `docs/paper/latex/ieeev3r.sty`, all `docs/paper/latex/Chapters/*.tex`, `docs/paper/latex/main.pdf`.
+- Implemented the requested layout with the `multicol` package: the document is one-column at the class level, and each chapter/segment between figures or tables is wrapped in a balanced `\begin{multicols}{2}...\end{multicols}` block. Figures/tables between blocks are non-floating `[H]` full-width blocks, so each text segment is split evenly into two columns and its figure/table follows immediately on the same page.
+- Removed `twocolumn`, `placeins` and all `\FloatBarrier`/slot workarounds; the bibliography is also wrapped in a balanced two-column block.
+- Converted all `figure*`/`table*` floats to `figure`/`table` `[H]`; Results tables VIII–X remain removed.
+- **Verification:** Tectonic exited 0, 21 pages; `pymupdf` confirmed page 4 shows two balanced text columns above Fig. 1 and continued columns below it, figures 1–15 and tables I–IX all present in source order, no unresolved references. Next step: none.
+
+---
+
+## 2027-01-02 — Two-column IEEE layout with ordered, full-width floats
+
+Status: done. Files changed: `docs/paper/latex/main.tex`, `docs/paper/latex/ieeev3r.sty`, `docs/paper/latex/Chapters/sec3_method.tex`, `docs/paper/latex/Chapters/sec4_results.tex`, `docs/paper/latex/main.pdf`.
+- Restored `twocolumn` class option and converted all floats to full-width `figure*`/`table*` with `[!t]` (official IEEEtran two-column spanning floats).
+- Added `placeins` and `\FloatBarrier` before each `\subsection` and at the ends of Sections III and IV so floats are flushed within the subsection where they are declared and cannot drift into later sections.
+- Removed all experimental `cuted`/`midfloat` strip code (the source of the stray `=` glyphs and missing text); Results tables VIII–X (`tab:critical`, `tab:own_runs`, `tab:selftest`) remain removed.
+- **Verification:** Tectonic exited 0, 25 pages; `pymupdf` confirmed figures 1–15 and tables I–IX appear in strict source order (Fig 1–9 in Methodology, Table I–IX/Fig 10–15 in Results), no unresolved references, no `captionof`/stray `=` artifacts, and only the title/author block exceeds the text column width. Next step: none.
+
+---
+
 ## 2027-01-02 — Two-column text, full-width tables and figures
 
 Status: done. Files changed: `docs/paper/latex/main.tex`, `docs/paper/latex/Chapters/sec3_method.tex`, `docs/paper/latex/Chapters/sec4_results.tex`, `docs/paper/latex/main.pdf`.

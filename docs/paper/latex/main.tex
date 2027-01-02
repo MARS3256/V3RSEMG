@@ -6,6 +6,9 @@
 % Separate styling package (layout, tables, math, hyperlinked IEEE citations)
 \usepackage{ieeev3r}
 
+% Full-width divider printed above each chapter
+\newcommand{\chapterdivider}{\par\vspace{1.0em}\noindent\rule{\textwidth}{1.2pt}\par\vspace{0.8em}}
+
 % Clean author block (names from README.md; placeholder emails name.cse@ulab.edu.bd)
 \title{\fontsize{18}{22}\selectfont\textbf{V3R Rescue Mapper : Drone Video Stream to 3D Reconstruction for Disaster Mapping and Pathfinding for Rescue Operations.}}
 
@@ -14,13 +17,13 @@
 \textbf{Muhammad As-Adur Rahman Sajid} & \textbf{Priyangbada Pikee Ranjinee} & \textbf{Abu Bakor Siddik} \\
 {\small Dept. of Computer Science \& Engineering} & {\small Dept. of Computer Science \& Engineering} & {\small Dept. of Computer Science \& Engineering} \\
 {\small University of Liberal Arts Bangladesh} & {\small University of Liberal Arts Bangladesh} & {\small University of Liberal Arts Bangladesh} \\
-{\small \href{mailto:sajid.cse@ulab.edu.bd}{\texttt{sajid.cse@ulab.edu.bd}}} & {\small \href{mailto:ranjinee.cse@ulab.edu.bd}{\texttt{ranjinee.cse@ulab.edu.bd}}} & {\small \href{mailto:siddik.cse@ulab.edu.bd}{\texttt{siddik.cse@ulab.edu.bd}}} \\[0.9em]
+{\small \href{mailto:m.a.rahman.sajid@gmail.com}{\texttt{m.a.rahman.sajid@gmail.com}}} & {\small \href{mailto:priyangbada.pikee.cse@ulab.edu.bd}{\texttt{priyangbada.pikee.cse@ulab.edu.bd}}} & {\small \href{mailto:abu.bakor.cse@ulab.edu.bd}{\texttt{abu.bakor.cse@ulab.edu.bd}}} \\[0.9em]
 \multicolumn{3}{c}{%
 \begin{tabular}{cc}
 \textbf{Shahriar Tanveer} & \textbf{Zeesad E Arham} \\
 {\small Dept. of Computer Science \& Engineering} & {\small Dept. of Computer Science \& Engineering} \\
 {\small University of Liberal Arts Bangladesh} & {\small University of Liberal Arts Bangladesh} \\
-{\small \href{mailto:tanveer.cse@ulab.edu.bd}{\texttt{tanveer.cse@ulab.edu.bd}}} & {\small \href{mailto:arham.cse@ulab.edu.bd}{\texttt{arham.cse@ulab.edu.bd}}}
+{\small \href{mailto:shahriar.tanveer.cse@ulab.edu.bd}{\texttt{shahriar.tanveer.cse@ulab.edu.bd}}} & {\small \href{mailto:zeesad.arham.cse@ulab.edu.bd}{\texttt{zeesad.arham.cse@ulab.edu.bd}}}
 \end{tabular}}
 \end{tabular}
 }
@@ -35,18 +38,27 @@
 \input{./Chapters/abstract}
 
 % Consecutive IEEE Conference Sections
+\chapterdivider
 \input{./Chapters/sec1_intro}
+\chapterdivider
 \input{./Chapters/sec2_related}
+\chapterdivider
 \input{./Chapters/sec3_method}
+\chapterdivider
 \input{./Chapters/sec4_results}
+\chapterdivider
 \input{./Chapters/sec5_discussion}
+\chapterdivider
 \input{./Chapters/sec6_future}
+\chapterdivider
 \input{./Chapters/sec7_conclusion}
-\input{./Chapters/sec8_glossary}
+%\chapterdivider
+%\input{./Chapters/sec8_glossary}
 
 % IEEE Linked Bibliography
-\FloatBarrier
+\begin{multicols}{2}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
+\end{multicols}
 
 \end{document}

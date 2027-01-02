@@ -1,12 +1,15 @@
+\begin{multicols}{2}
 \section{Results}
 \label{sec:results}
 
 This section rigorously separates \emph{numbers reported by primary papers} from \emph{our own laptop measurements}. We did not re-run every competing reconstruction engine or train/fine-tune large foundation models. Crucially, unlike drafts that mix incompatible evaluation protocols inside one table, Tables~\ref{tab:offline_bench}--\ref{tab:planning} organize published results strictly by \emph{shared benchmark protocol} extracted directly from Solv3R~\cite{kwak2026solv3r}, D\'ej\`a View~\cite{burzio2026dejaview}, Delta3R~\cite{liu2026delta3r}, Memor~\cite{keetha2026memor}, PLANING~\cite{jiang2026planing}, MIRAGE~\cite{wang2026mirage}, and M3~\cite{ren2026m3}. Entries absent from the source publication are marked \nr{} (not reported); entries not instrumented in our runs are marked \nm{} (not measured). No values are estimated or fabricated.
 
+
 \subsection{End-to-End Rescue and Related UAV Systems}
 Table~\ref{tab:end2end} maps system capabilities from video input through 3D mapping, target localization, and route planning. Among the surveyed systems, only V3R-Rescue-Mapper integrates streaming 3D reconstruction, open-vocabulary 3D target fusion, metric-scale gating, and height-aware routing in a single open-source pipeline targeting laptop hardware.
 
-\begin{table}[htbp]
+\end{multicols}
+\begin{table}[H]
 \centering
 \caption{Comparison of end-to-end systems spanning mapping, people/object localization, and routing. Human3R and On-the-Fly3R are included as context for joint human--scene and large-area UAV reconstruction, respectively.}
 \label{tab:end2end}
@@ -35,13 +38,14 @@ On-the-Fly3R~\cite{shen2026onthefly3r} & UAV image stream & Dense points & Relat
 \scriptsize \emph{Note:} Earlier drafts paired Human3R's 15\,FPS speed (ViT-S/672) with its 112.2 WA-MPJPE score (ViT-L/896); both model tiers are separated accurately above per Tables~4 and~8 of~\cite{chen2026human3r}. Figure~\ref{fig:madhiha_ref} reproduces the closest flood-SAR reference pipeline~\cite{madhiha2026flood}.
 \end{flushleft}
 \end{table}
-
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.90\textwidth]{ext_madhiha_sar_pipeline.png}
     \caption{Closest prior aerial flood-SAR pipeline reproduced from Madhiha~\etal~\cite{madhiha2026flood} (arXiv:2612.18392v1, Fig.~2). It produces pseudo-metric relative 3D centroids from single RGB frames without streaming state, metric-scale gating, or integrated 3D route planning.}
     \label{fig:madhiha_ref}
 \end{figure}
+\begin{multicols}{2}
+
 
 \subsection{3D Reconstruction Benchmarks (Protocol-Separated Authentic Results)}
 Rather than conflating metrics across unrelated datasets, we present four clean tables compiled directly from the primary papers, filling every cell previously left blank for D\'ej\`a View, Solv3R, Memor, Delta3R, PLANING, MIRAGE, and M3.
@@ -49,7 +53,8 @@ Rather than conflating metrics across unrelated datasets, we present four clean 
 \subsubsection{Offline Multi-View Reconstruction and Efficiency (24 Views)}
 Table~\ref{tab:offline_bench} combines Solv3R~\cite{kwak2026solv3r} (Table~1) and D\'ej\`a View~\cite{burzio2026dejaview} (Table~3) on identical 24-view evaluations across five benchmarks (DTU, ETH3D, 7-Scenes, ScanNet++, and nuScenes). Remarkably, both looped transformers (\textbf{D\'ej\`a View} and \textbf{Solv3R}) achieve top-tier accuracy at only \textbf{117\,M parameters}---roughly $8\times$--$11\times$ smaller than $\pi^3$ (959\,M), MapAnything (1.23\,B), VGGT (1.26\,B), and DA3-G (1.32\,B). Figure~\ref{fig:plot_offline} visualizes this efficiency--quality Pareto frontier.
 
-\begin{table}[htbp]
+\end{multicols}
+\begin{table}[H]
 \centering
 \caption{Offline multi-view reconstruction benchmarks (24 views). Pose AUC@3/AUC@30 ($\uparrow$) and pointmap Rel.\ L2 ($\downarrow$) / IR ($\uparrow$) are from Solv3R~\cite{kwak2026solv3r} (Table~1). Peak GPU memory (GiB, single A100, 24 views) and 5-dataset average IR / AUC@30 are from D\'ej\`a View~\cite{burzio2026dejaview} (Table~3). \nr{} denotes not reported in that exact protocol.}
 \label{tab:offline_bench}
@@ -88,18 +93,19 @@ Solv3R ($K{=}16$)~\cite{kwak2026solv3r} & \textbf{117\,M} & 76.5 & \nr{} & 84.5/
 \scriptsize $^*$Peak Mem (GiB) is measured on A100 (24 views) in D\'ej\`a View Table~3~\cite{burzio2026dejaview}; MASt3R/MASt3R-SfM process pairs sequentially (FLOPs exclude global alignment). $^\dagger$D\'ej\`a View v3~\cite{burzio2026dejaview} reports slightly different checkpoint counts/scores for DA3-L (356\,M) and DA3-G (1201\,M) than Solv3R v2~\cite{kwak2026solv3r} (411\,M / 1.32\,B). $^\ddagger$Unweighted mean of the five per-dataset columns printed in this row.
 \end{flushleft}
 \end{table}
-
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.96\textwidth]{plot_offline_efficiency.png}
     \caption{Offline multi-view efficiency--quality trade-off (24 views) plotted directly from D\'ej\`a View Table~3~\cite{burzio2026dejaview} and Solv3R Table~1~\cite{kwak2026solv3r}. Stars mark Solv3R (adaptive $\gamma=0.02$, mean of 5 datasets; A100 24-view peak GiB not separately reported).}
     \label{fig:plot_offline}
 \end{figure}
+\begin{multicols}{2}
 
 \subsubsection{Online / Streaming Reconstruction Benchmarks}
 Table~\ref{tab:streaming_bench} presents the standardized streaming evaluation from Solv3R~\cite{kwak2026solv3r} (Tables~3 and~8), covering runtime, peak GPU memory (H100), camera pose ATE, video depth AbsRel/$\delta_{1.25}$, and 3D Chamfer distance / normal consistency (NC). Note that our laptop prototype runs the compact \textbf{Solv3R-S4} profile (4 anchors, 4 recent frames, 16 memory frames, 4 calls/frame), which uses just \textbf{2.1\,GB VRAM} at 51\,ms/frame on H100. For completeness, we also list D\'ej\`a View's own Sim(3)-aligned non-streaming video results~\cite{burzio2026dejaview} (Tables~18--19): Sintel ATE \textbf{0.1191\,m}, TUM-dyn ATE \textbf{0.0090\,m}, and video depth AbsRel/$\delta_{1.25}$ of \textbf{0.1983/0.6922} (Sintel), \textbf{0.0455/0.9743} (Bonn), and \textbf{0.0415/0.9772} (KITTI). Crucially, however, Solv3R Table~9 shows that D\'ej\`a View \emph{diverges} under the L8 streaming reuse window because of its step-conditioned gates (whereas Solv3R-L8 holds 0.015\,m on TUM-878 and 0.077\,m on ScanNet-602).
 
-\begin{table}[htbp]
+\end{multicols}
+\begin{table}[H]
 \centering
 \caption{Streaming reconstruction benchmarks from Solv3R~\cite{kwak2026solv3r} (Tables~3 and~8; per-frame runtime/memory on H100). $\dagger$~Separate optimization back-end. $\ddagger$~Windowed global alignment.}
 \label{tab:streaming_bench}
@@ -137,26 +143,25 @@ Solv3R-L4 & 65 & 5.0 & .163 & .017 & .091 & .321 / \nr{} & .064 / \nr{} & .083 /
 \end{tabular}
 \end{adjustbox}
 \end{table}
-
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.96\textwidth]{plot_streaming_benchmark.png}
     \caption{(a)~Streaming geometric-mean ATE (across Sintel, TUM-dyn, and ScanNet) versus per-frame runtime on H100 (bubble size = peak GPU memory in GB), plotted from Solv3R Tables~3 and~8~\cite{kwak2026solv3r}. (b)~Peak allocated GPU memory at 10{,}000 frames reported in Delta3R Sec.~A.4~\cite{liu2026delta3r}, confirming bounded 11.91\,GiB memory for FDA.}
     \label{fig:plot_streaming}
 \end{figure}
-
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.92\textwidth]{ext_solv3r_streaming_qual.png}
     \caption{Qualitative streaming trajectory comparison reproduced from Kwak~\etal~\cite{kwak2026solv3r} (arXiv:2611.02857v2, Fig.~13), contrasting camera drift across window-based, recurrent-state, geometric-context, and Solv3R streaming solvers.}
     \label{fig:solv3r_qual}
 \end{figure}
+\begin{multicols}{2}
 
 \subsubsection{Extended Long-Horizon Streaming: Delta3R and Memor}
 Table~\ref{tab:long_horizon} aggregates the two newest large-scale streaming/long-context benchmarks: (a)~\textbf{Delta3R}~\cite{liu2026delta3r} (Table~1, SpatialBench Dense + Oxford Spires, 119 scenes, plus Sec.~A.4 10K-frame peak memory), and (b)~\textbf{Memor}~\cite{keetha2026memor} (Tables~3 and~4, TDX 23-dataset suite and Long-Context B1--B3 up to 2{,}048 views). Together, these tables directly fill the comparison cells previously left empty in earlier drafts.
 
-\begin{table}[htbp]
-\centering
+\end{multicols}
+\begin{table}[H]
 \caption{Extended streaming and long-horizon benchmarks compiled directly from (a)~Delta3R~\cite{liu2026delta3r} (Table~1, 119 scenes, SpatialBench Dense + Oxford Spires) and (b)~Memor~\cite{keetha2026memor} (Tables~3--4, TDX 23 datasets and Long-Context up to 2{,}048 views).}
 \label{tab:long_horizon}
 \scriptsize
@@ -219,12 +224,13 @@ Memor (online, Tab.~5) & .056 & 71.0 & 0.99 & 35.3 & .27 & .34 & \nr{} & \nr{} &
 \end{adjustbox}
 \end{subtable}
 \end{table}
+\begin{multicols}{2}
 
 \subsubsection{Hybrid/Metric Streaming GS-SLAM and Aerial Mill19 Scenes}
 Table~\ref{tab:hybrid_aerial} reports the exact published numbers for PLANING~\cite{jiang2026planing}, M3~\cite{ren2026m3}, MIRAGE~\cite{wang2026mirage}, and the \textbf{Mill19 aerial drone benchmark} from Solv3R~\cite{kwak2026solv3r} (Table~11). Mill19 is especially relevant to UAV disaster mapping: Solv3R outperforms D\'ej\`a View by \textbf{+9.5 AUC@3} on Rubble and \textbf{+11.5 AUC@3} on Building.
 
-\begin{table}[htbp]
-\centering
+\end{multicols}
+\begin{table}[H]
 \caption{Hybrid triangle--Gaussian, metric LiDAR--IMU, GS-SLAM, and large-scale aerial UAV benchmarks compiled directly from primary papers.}
 \label{tab:hybrid_aerial}
 \scriptsize
@@ -320,13 +326,16 @@ ARTDECO & .137 & .141 & 2.41 & 2.94 & 26.71 \\
 \end{adjustbox}
 \end{subtable}
 \end{table}
+\begin{multicols}{2}
 
 \textbf{Selection rationale.} Solv3R is selected as our default engine because it is integrated, supports stateful incremental KV caching (2.86\,MB/view), runs a compact 2.1\,GB profile (S4), achieves the strongest aerial Mill19 pose scores among tested looped/feed-forward models, and avoids the step-schedule divergence observed in D\'ej\`a View during sliding-window reuse. Delta3R's bounded 11.91\,GiB memory makes it an attractive future engine for ultra-long flights, while MIRAGE anchors metric accuracy when LiDAR--IMU sensors are available.
+
 
 \subsection{2D Detection and Segmentation Systems}
 Table~\ref{tab:detection} corrects an inconsistency in earlier drafts by accurately distinguishing \emph{open-vocabulary} detectors (YOLO-World, Grounding DINO, GLIP) from \emph{closed-vocabulary} fine-tuned flood/aerial models (RF-DETR-Seg-Medium, YOLO11l-seg, YOLOv8l-seg, SAFE-Net). All YOLO-World, GLIP, and Grounding DINO values are verified directly from Cheng~\etal~\cite{cheng2024yoloworld} (Table~2, LVIS minival on V100 without TensorRT); flood segmentation values are from Madhiha~\etal~\cite{madhiha2026flood} (Table~4, merged 5{,}021-image corpus).
 
-\begin{table}[htbp]
+\end{multicols}
+\begin{table}[H]
 \centering
 \caption{Detection and segmentation systems with verified published metrics. Open-vocab.\ vs.\ closed-vocab.\ capability is explicitly distinguished.}
 \label{tab:detection}
@@ -356,13 +365,16 @@ SAFE-Net~\cite{sivapuram2026safenet} & No (closed) & $-33.8\%$ vs v8n & \nr{} & 
 \bottomrule
 \end{tabularx}
 \end{table}
+\begin{multicols}{2}
 
 YOLO-World is not claimed to be the most accurate aerial detector. It is selected because it provides an adaptable rescue prompt list with real-time ONNX Runtime deployment without retraining. Measuring high-altitude aerial recall remains an explicit future evaluation priority.
+
 
 \subsection{Route Planning Approaches}
 Table~\ref{tab:planning} contrasts our height-aware grid A* against baseline flat 2.5D planning and recent 3D/semantic/risk-aware planners.
 
-\begin{table}[htbp]
+\end{multicols}
+\begin{table}[H]
 \centering
 \caption{Comparison of route planning approaches over reconstructed scenes.}
 \label{tab:planning}
@@ -391,23 +403,29 @@ Terrain A*~\cite{terrain_astar2026} & DEM grid & Yes (slope) & Yes (grid) & \nr{
 \bottomrule
 \end{tabularx}
 \end{table}
+\begin{multicols}{2}
+
 
 \subsection{Our Laptop Measurements (Video-Only Sample, Relative Units)}
 We executed V3R-Rescue-Mapper offline on \texttt{data/samples/sample.mp4} (38 frames, no ground truth, no metric reference) on a consumer Windows~11 laptop equipped with an \textbf{AMD Radeon RX~5700~XT (8\,GB, DirectML backend)} and an \textbf{AMD Ryzen~5~5600 (6 cores)}, using \textbf{Solv3R-S4} and \textbf{YOLO-World (ONNX)}. Fig.~\ref{fig:plot_measured} reports the verified outputs from \texttt{runs/*/report.md} and \texttt{speed\_test\_results.txt}.
 
-\begin{figure}[htbp]
+\end{multicols}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.95\textwidth]{plot_measured_runs.png}
     \caption{Our laptop measurements (AMD RX~5700~XT DirectML + Ryzen~5~5600, Solv3R-S4, YOLO-World ONNX). (a)~Mean and p95 per-window 3D engine time across four runs on \texttt{sample.mp4}; target counts vary (24--29) with window count (3--6) because only run 180219 completed all 6 windows. (b)~8-frame DirectML vs.\ CPU self-test showing why GPU speedup is currently limited by the DirectML CPU fallback for bicubic anti-aliased upsampling.}
     \label{fig:plot_measured}
 \end{figure}
+\begin{multicols}{2}
 
 \textbf{Measurement caveats.} Every run detected the exact same 55 2D instances across 38 keyframes; fused target counts differ slightly (24--29) because run~\texttt{180219} finished all 6 windows whereas the other three runs were stopped early at 3--4 windows. Peak GPU VRAM was not instrumented during these runs and is intentionally left blank (\nm{}); the published H100 footprint for Solv3R-S4 is 2.1\,GB (Table~\ref{tab:streaming_bench}). ATE, relative error, and Chamfer distance are not reported for \texttt{sample.mp4} because no ground truth exists, and all outputs remain in \texttt{RELATIVE} units---directly motivating our metric-scale gate.
+
 
 \subsection{Equipment and Workflow Cost Comparison (USD and BDT)}
 Tables~\ref{tab:cost_items} and~\ref{tab:cost_workflow} and Fig.~\ref{fig:plot_cost} compare late-2026 dealer/store listings in US dollars converted at 1\,USD = 120\,BDT (approximate). Every USD-to-BDT conversion and cost ratio has been verified arithmetically.
 
-\begin{table}[htbp]
+\end{multicols}
+\begin{table}[H]
 \centering
 \caption{Equipment and mapping software prices (late-2026 dealer listings; 1\,USD = 120\,BDT approx.).}
 \label{tab:cost_items}
@@ -449,8 +467,7 @@ WebODM (self-hosted, open source) & 0 & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Year-1 workflow cost comparison for comparable disaster-mapping tasks (software plus required sensor hardware).}
 \label{tab:cost_workflow}
@@ -468,12 +485,14 @@ Commercial camera survey & Mavic 3E: \$3{,}570--\$5{,}227 (428{,}400--627{,}240~
 \bottomrule
 \end{tabularx}
 \end{table}
-
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.90\textwidth]{plot_cost_comparison.png}
     \caption{Approximate Year-1 workflow cost comparison (USD and millions of BDT at 1\,USD = 120\,BDT; midpoints plotted for ranged dealer listings). The all-in LiDAR stack costs roughly $4.8\times$--$6.5\times$ the all-in commercial camera kit (\$37{,}609--\$40{,}843 \vs{} \$5{,}806--\$8{,}505).}
     \label{fig:plot_cost}
 \end{figure}
+\begin{multicols}{2}
 
 These figures describe structural cost differences rather than claiming equal geometric precision under all conditions: LiDAR penetrates canopy and provides direct metric range, whereas commercial suites offer turnkey support. Our open-source camera workflow sharply lowers the capital barrier for resource-constrained rescue agencies while adding target fusion and height-aware routing.
+
+\end{multicols}
