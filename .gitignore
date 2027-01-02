@@ -1,7 +1,27 @@
 .venv/
+.venv*/
+venv/
 __pycache__/
 *.py[cod]
+*.pyc
 *.log
 output/
 logs/
+.runs/
+runs/
+models/*.onnx
+models/*.pt
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+app_settings.json
 .cosmos.cache
+
+# model files made by the setup (large; never commit)
+*.onnx
+*.pt
+*.safetensors
+
+# archives and video artifacts (large; never commit)
+*.zip
+*.mp4
