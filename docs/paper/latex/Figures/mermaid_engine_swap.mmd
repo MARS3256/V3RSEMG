@@ -1,0 +1,21 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Arial, Helvetica, sans-serif', 'fontSize': '14px', 'primaryColor': '#EEF4FA', 'primaryBorderColor': '#4A77A8', 'primaryTextColor': '#1B365D', 'lineColor': '#334155', 'background': '#FFFFFF'}}}%%
+flowchart LR
+    IN(["Shared<br/>Keyframes"]) --> E1["Solv3R (Default)"]
+    IN --> E2["Deja View /<br/>Memor / Delta3R"]
+    IN --> D1["YOLO-World ONNX<br/>(Default)"]
+    IN --> D2["SAFE-Net Aerial<br/>(Future)"]
+    E1 --> M["3D Contract:<br/>pts, conf, cam, depth"]
+    E2 --> M
+    D1 --> T["2D Contract:<br/>box, class, score"]
+    D2 --> T
+    M --> MAP["Leveled Map +<br/>Scale Gate"]
+    MAP --> FUSE["3D Target<br/>Fusion"]
+    T --> FUSE
+    MAP --> PLAN["Height-Aware<br/>Grid A*"]
+    FUSE --> PLAN
+    PLAN --> OUT(["Map, Targets,<br/>Route / Status"])
+    classDef navy fill:#1B365D,stroke:#1B365D,color:#ffffff,stroke-width:1.5px;
+    classDef teal fill:#2B8A7E,stroke:#2B8A7E,color:#ffffff,stroke-width:1.5px;
+    classDef opt fill:#EEF4FA,stroke:#4A77A8,color:#1B365D,stroke-width:1.5px;
+    classDef ctr fill:#FEF3C7,stroke:#D97706,color:#92400E,stroke-width:1.5px;
+    class IN,OUT navy; class MAP,PLAN teal; class E1,E2,D1,D2,FUSE opt; class M,T ctr;

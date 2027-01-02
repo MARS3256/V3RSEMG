@@ -1,0 +1,41 @@
+\chapter{Introduction}
+
+This project proposes a low-cost, high-speed fixed-wing micro air vehicle (MAV) for rapid disaster response. The project integrates aerodynamics, mechanics, electronics, and software into a single product. The plane's design centers around an elliptical wing design, with no fuselage, and a simple vertical tail. The software side uses visual simultaneous localization and mapping (SLAM) tracking for autonomous navigation and computer vision (CV) driven 3D reconstruction. Existing aerial mapping platforms in the current industry primarily rely on expensive and heavy LiDAR-equipped quadcopters. These commercial survey drones are unaffortable for resource-limited emergency response teams and inefficient for rapid, wide-area coverage. To address these gaps, this project replaces LiDAR with a standard monocular FPV camera to both minimize the weight and the production cost of the MAV.
+
+The scope of the project mainly focuses on rapid disaster response. With the help of rapid aerial visual data collection and mapping of disaster-struck area, it can be an effective surveillance method for disaster management.
+\section{Problem statement}
+
+Natural disasters like earthquakes, floods, and river erosion reshape the terrain rapidly. This renders the static maps created before the disaster unreliable. Information of blocked roads, collapsed buildings, or trapped survivors is difficult to obtain. Traditional aerial mapping equipment are impractical to be deployed in such situations due to their cost, bulkyness, and slow response time. Sending rescue teams into unstable areas to gather this information is slow and risky.
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/1.1a.jpg}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/1.1b.jpg}
+    \end{minipage}
+    \caption{Aerial views of flood damage and earthquake rubble illustrating how quickly disaster terrain changes}
+    \label{fig:problem-images}
+\end{figure}
+\section{Aims, objectives \& Motivation}
+
+\subsection{Aims}
+
+The aim of this project is to build an affordable fixed-wing MAV that can autonomously map disaster zones rapidly. It will create quick 3D models using 3D reconstruction and SLAM to help rescue teams for their missions.
+
+\subsection{Objectives}
+
+\begin{itemize}[leftmargin=1.2cm]
+\item \textbf{Drone Development:} Design and assemble a lightweight, low-cost, and high-speed fixed-wing drone capable of flying long distances on its own.
+\item \textbf{Sensor Integration:} Equip the drone with camera and GPS hardware to capture clear video footage and location data during flight.
+\item \textbf{Autonomous Tracking:} Implement SLAM (Simultaneous Localization and Mapping) software so the drone can track its own position in real time without human pilot control.
+\item \textbf{3D Reconstruction:} Build a software program that automatically turns the recorded video and GPS data into a detailed 3D map of the environment once the drone lands.
+\item \textbf{System Testing:} Test the drone in simulated disaster zones to measure how quickly and accurately it maps changed landscapes.
+\end{itemize}
+
+\subsection{Motivation}
+
+Commercial LiDAR survey drones cost between \$20,000 and \$100,000. This is well beyond what most disaster response teams in resource-limited regions such as Bangladesh can afford. A fixed-wing airframe covers ground three to five times more efficiently than a quadcopter at cruising speed, fits in a backpack, and can be launched by a single operator. Pairing this airframe with a camera-only SLAM pipeline instead of LiDAR keeps the total cost and weight low while still producing an accurate 3D reconstruction of the surveyed area. This project is motivated by the gap between what disaster response teams need - fast and affordable terrain intelligence and what is currently available to them.

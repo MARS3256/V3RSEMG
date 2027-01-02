@@ -1,0 +1,16 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Arial, Helvetica, sans-serif', 'fontSize': '14px', 'primaryColor': '#EEF4FA', 'primaryBorderColor': '#4A77A8', 'primaryTextColor': '#1B365D', 'lineColor': '#334155', 'background': '#FFFFFF'}}}%%
+flowchart LR
+    A(["Video /<br/>Live Stream"]) --> B["Read Frame &<br/>Interval (>=1 FPS)"]
+    B --> C{"Sharp?<br/>(var >= tau_blur)"}
+    C -- No --> C1["Log Blurry"] --> B
+    C -- Yes --> D{"Novel?<br/>(diff >= tau_nov)"}
+    D -- No --> B
+    D -- Yes --> E{"Queue<br/>Full?"}
+    E -- "File" --> F["Pause Reader<br/>(Backpressure)"] --> E
+    E -- "Live" --> G["Drop Oldest &<br/>Log Drop Count"] --> H
+    E -- No --> H(["Shared Keyframe<br/>(Det. + 3D)"])
+    classDef navy fill:#1B365D,stroke:#1B365D,color:#ffffff,stroke-width:1.5px;
+    classDef teal fill:#2B8A7E,stroke:#2B8A7E,color:#ffffff,stroke-width:1.5px;
+    classDef gate fill:#EEF4FA,stroke:#4A77A8,color:#1B365D,stroke-width:1.5px;
+    classDef warn fill:#FEF3C7,stroke:#D97706,color:#92400E,stroke-width:1.5px;
+    class A navy; class H teal; class B,C,D,E gate; class C1,F,G warn;

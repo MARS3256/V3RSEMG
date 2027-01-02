@@ -1,0 +1,241 @@
+\chapter{Literature Review}
+
+The literature has been reviewed on previous research relevant to developing a cost-effective, high-speed fixed-wing MAV for computer-vision-based disaster mapping. The literature is organized around three main areas: airframe and power-system design, visual SLAM and 3D reconstruction, and UAV applications in disaster response.
+
+The first area examines aerodynamic, structural, and energy-related factors for building a lightweight MAV capable of high-speed, long-endurance flight. The second focuses on camera-based localization, mapping, and 3D reconstruction, with particular attention to computational efficiency and robustness under difficult flight conditions. The third reviews how UAVs and artificial intelligence have been applied to survivor detection, damage assessment, and disaster mapping.
+
+For each area, the discussion is supported by a literature-review table summarizing each study's research objective, techniques, major findings, limitations, and the specific contribution or design decision it informs for the proposed project.
+
+
+\section{Airframe and Power System}
+
+The following studies inform the airframe and power-system design. \cite{winslow2018} and \cite{mueller2003} guide low-Reynolds-number airfoil selection, while \cite{shyy2005} informs structural choices to suppress flutter. \cite{park2023} and \cite{vignesh2023} support the move to cylindrical Li-ion cells for endurance and safety, and \cite{miao2025} validates the sub-150 g fixed-wing vision-flight premise.
+
+\begin{longtable}{|p{\dimexpr\linewidth/6-2\tabcolsep\relax}|
+                  p{\dimexpr\linewidth/6-2\tabcolsep\relax}|
+                  p{\dimexpr\linewidth/6-2\tabcolsep\relax}|
+                  p{\dimexpr\linewidth/6-2\tabcolsep\relax}|
+                  p{\dimexpr\linewidth/6-2\tabcolsep\relax}|
+                  p{\dimexpr\linewidth/6-2\tabcolsep\relax}|}
+\caption{Literature Review: Drone Design}
+\label{tab:lit-drone-design} \\
+\hline
+\rowcolor{tablehead}
+\textcolor{white}{\textbf{Paper}} &
+\textcolor{white}{\textbf{Target}} &
+\textcolor{white}{\textbf{Techniques Used}} &
+\textcolor{white}{\textbf{Result}} &
+\textcolor{white}{\textbf{Limitations}} &
+\textcolor{white}{\textbf{Our Proposal}} \\
+\hline
+\endfirsthead
+\rowcolor{tablehead}
+\textcolor{white}{\textbf{Paper}} &
+\textcolor{white}{\textbf{Target}} &
+\textcolor{white}{\textbf{Techniques Used}} &
+\textcolor{white}{\textbf{Result}} &
+\textcolor{white}{\textbf{Limitations}} &
+\textcolor{white}{\textbf{Our Proposal}} \\
+\hline
+\endhead
+\cite{winslow2018} &
+Analyze airfoil sensitivities (camber, thickness) at micro scales ($\mathrm{Re} = 10^{4}$--$10^{5}$). &
+2D RANS solver. SA turbulence model. Transition tracking. &
+Thin cambered plates beat thick profiles below $\mathrm{Re} = 10^{5}$. Thin profiles optimize lift by tripping early reattachment. &
+Fails near deep stall. Excludes 3D wing-flex dynamics. &
+Justifies a thin wing profile. A 1--2 mm balsa/carbon skin provides the stiffness needed to fly this thin shape at 100 km/h. \\
+\hline
+\cite{shyy2005} &
+Quantify wing deformation and lift-to-drag losses under dynamic pressure. &
+Wind tunnel tracking. Non-linear modeling. Membrane skin analysis. &
+Flexible film wings suffer severe torsional aeroelastic flutter at high speeds. Flutter spikes drag. &
+Excludes rigid wood/carbon skins. No autonomous flight data. &
+Replace film with a rigid 1--2 mm balsa shell with carbon reinforcement to kill flutter, ensuring a stable camera feed for SLAM tracking at 80--100 km/h. \\
+\hline
+\cite{mueller2003} &
+Investigate material stiffness and wing loading thresholds for MAVs exceeding 90 km/h. &
+Coupled CFD/FEA. Structural stress tests. Micro-airframe prototyping. &
+High-velocity micro-flight requires immense stiffness to resist severe bending loads. &
+Structural mass penalties often push vehicles out of micro-weight limits. &
+Swapping to the FlyingRC F4Wing Mini saves 16.2 g. These grams are re-invested into carbon tow over balsa to handle bending loads under a 150 g total weight. \\
+\hline
+\cite{park2023} &
+Optimize cylindrical battery cells for high-power, low-sag discharge via internal geometry. &
+Electrochemical modeling. Resistance tracking. Tabless design tests. &
+Tabless/multi-tab cell geometry slashes internal electrical resistance and heat. &
+Standard high-capacity cells still sag heavily on low-voltage buses. &
+Uses a single Molicel P30B (1S, 3000 mAh). A 7 A cruise against a 30 A cell rating is a low 2.3C discharge, bypassing sag to deliver 20--30 min endurance. \\
+\hline
+\cite{vignesh2023} &
+Contrast pouch LiPo vs. cylindrical Li-Ion pack limits on lightweight airborne platforms. &
+Comparative discharge runs. Energy density tracking. Thermal stress tests. &
+High-performance Li-Ion cell options handle steady drone profiles while doubling overall energy capacity. &
+Suffers lower initial peak burst current capacity than multi-cell LiPo packs. &
+Overcomes low 1S voltage by pairing a high-KV, low-resistance motor with a 2-blade prop to exploit dynamic in-flight unloading. \\
+\hline
+\cite{miao2025} &
+Validate sub-150 g fixed-wing MAVs for vision-based autonomous navigation policies. &
+Open-source hardware tests. Vision software matching. Field flight trials. &
+Fixed-wing platforms offer large energy-efficiency advantages over quadcopters for camera datasets. &
+Limited to standard, stock parts that restrict custom low-voltage optimization. &
+Validates the sub-150 g vision-flight premise. We expand on this by engineering a custom 1S hardware loop to maximize flight speed and range limits. \\
+\hline
+\end{longtable}
+
+\section{SLAM and 3D Reconstruction}
+
+The following studies inform the visual SLAM and 3D reconstruction pipeline. \cite{rezwan2022} maps the AI navigation landscape, while \cite{teed2021} and \cite{ren2025} set accuracy and high-speed navigation benchmarks. \cite{kumar2026} evaluates lightweight visual SLAM on small onboard computers. \cite{zhang2026}, \cite{keetha2025}, \cite{zhou2025}, and \cite{ren2026} inform the choice of feed-forward geometric foundation models.
+
+\begin{longtable}{|p{\dimexpr\linewidth/6-2\tabcolsep\relax}|
+                  p{\dimexpr\linewidth/6-2\tabcolsep\relax}|
+                  p{\dimexpr\linewidth/6-2\tabcolsep\relax}|
+                  p{\dimexpr\linewidth/6-2\tabcolsep\relax}|
+                  p{\dimexpr\linewidth/6-2\tabcolsep\relax}|
+                  p{\dimexpr\linewidth/6-2\tabcolsep\relax}|}
+\caption{Literature Review: SLAM and 3D Map}
+\label{tab:lit-slam} \\
+\hline
+\rowcolor{tablehead}
+\textcolor{white}{\textbf{Paper}} &
+\textcolor{white}{\textbf{Target}} &
+\textcolor{white}{\textbf{Techniques Used}} &
+\textcolor{white}{\textbf{Result}} &
+\textcolor{white}{\textbf{Limitations}} &
+\textcolor{white}{\textbf{Our Proposal}} \\
+\hline
+\endfirsthead
+\rowcolor{tablehead}
+\textcolor{white}{\textbf{Paper}} &
+\textcolor{white}{\textbf{Target}} &
+\textcolor{white}{\textbf{Techniques Used}} &
+\textcolor{white}{\textbf{Result}} &
+\textcolor{white}{\textbf{Limitations}} &
+\textcolor{white}{\textbf{Our Proposal}} \\
+\hline
+\endhead
+\cite{zhang2026} &
+Separate tracking from mapping for reliability instead of trusting the geometric foundation model (GFM) for both. &
+Classical SLAM tracks; GFM maps; scale-optimized submaps. &
++10--20\% accuracy; roughly 2 cm per 10 m indoors, 10 cm per 30 m outdoors. &
+Running two systems together costs more compute. &
+Use a classical tracker for flight control and the GFM only for the map, so GFM errors cannot crash navigation. \\
+\hline
+\cite{keetha2025} &
+One model, any input (image plus optional pose or depth). &
+Single transformer with factored depth, pose, and scale output. &
+Matches or beats specialist models on 12+ tasks. &
+Large, heavy model; untested on sparse, noisy pose data. &
+Feed our image, pose, and orientation stream directly into the model and skip pose estimation entirely. \\
+\hline
+\cite{zhou2025} &
+Fuse a feed-forward visual model with IMU and GNSS data. &
+Factor graph fusing MASt3R with IMU and GNSS. &
+Less drift; works with as little as one satellite. &
+Tested on ground vehicles, not drones. &
+Template for fusing our gyroscope data with the camera feed to cut drift during fast, vibrating flight. \\
+\hline
+\cite{ren2026} &
+Fix the slow attention cost on long image sequences. &
+Dual-branch sparse attention, coarse to fine. &
+12.4x faster on 1000-image sequences. &
+Small accuracy trade-off; needs tuning. &
+Run on the full flight sequence to cut reconstruction time from hours to minutes. \\
+\hline
+\cite{rezwan2022} &
+Classify AI methods for UAV navigation. &
+Splits methods into search-based approaches that recalculate a path every time (such as PSO, GA) and learning-based approaches that learn a strategy once and reuse it (such as RL, deep learning). &
+Gives an organized map of the field, comparing methods on complexity and speed. &
+Does not build or test anything new. Assumes the drone already knows its position and never asks how that position is found. &
+We use this to show where our work fits: our project addresses the part this paper skips, finding the drone's position with a camera before any planning starts. \\
+\hline
+\cite{kumar2026} &
+Test five camera-based SLAM systems side by side under poor conditions (dark, dusty, blurry) and on cheap onboard computers. &
+Ran ORB-SLAM3, DPVO, DROID-SLAM, DUSt3R, and MASt3R on the same tests, then checked speed and power on small computers such as the Jetson Nano and Orin. &
+Older ORB-SLAM3 fails badly in fog or low light (0\% success in some tests). Newer deep-learning systems perform far better. DPVO is light enough for a small board. MASt3R is the most accurate but too heavy. &
+No fixed-wing drone was tested. All test footage was handheld, indoor, or from slow-moving drones, nothing like fast, banking flight. &
+We pick DPVO as our starting point since it fits on small hardware, then test it under real fixed-wing flight, which this paper never tried. \\
+\hline
+\cite{teed2021} &
+Build one deep-learning SLAM system that works with monocular, stereo, or RGB-D cameras without retraining. &
+A neural network predicts how points move between frames, then an optimization layer updates camera position and depth together, repeated over several rounds. &
+Far fewer failures than older systems (tracked 30 of 32 test scenes versus 19 of 32 for the next best). Strong accuracy across several test sets. &
+Never tested on a real flying drone, only on datasets. Needs up to 24 GB of GPU memory for long runs, more than a small drone computer has. &
+We use this as our accuracy benchmark, a best-case number to compare our lighter, drone-ready version against. \\
+\hline
+\cite{ren2025} &
+Get a small aerial vehicle flying fast (20+ m/s) through cluttered spaces such as a forest without crashing. &
+Solid-state LiDAR paired with a trajectory planner that adjusts the flight path in real time. &
+Shows that high-speed, obstacle-dodging flight is possible and safe. &
+Most power goes to the motors, and the LiDAR itself adds real weight and cost. Built for short bursts of speed, not long-endurance coverage. &
+We use this as a reference point for what LiDAR can do, so we can see how close a lighter, cheaper camera-only setup can get. \\
+\hline
+\end{longtable}
+
+
+\section{Disaster Response}
+
+The following studies inform the disaster-response application. \cite{dong2021} and \cite{martinez2021} demonstrate UAV-based survivor detection, while \cite{asad2023} and \cite{hanifa2022} cover damage assessment and post-disaster mapping. \cite{chen2025} reviews camera versus LiDAR trade-offs for landslide mapping.
+
+\begin{longtable}{|p{\dimexpr\linewidth/6-2\tabcolsep\relax}|
+                  p{\dimexpr\linewidth/6-2\tabcolsep\relax}|
+                  p{\dimexpr\linewidth/6-2\tabcolsep\relax}|
+                  p{\dimexpr\linewidth/6-2\tabcolsep\relax}|
+                  p{\dimexpr\linewidth/6-2\tabcolsep\relax}|
+                  p{\dimexpr\linewidth/6-2\tabcolsep\relax}|}
+\caption{Literature Review: Disaster Response}
+\label{tab:lit-disaster} \\
+\hline
+\rowcolor{tablehead}
+\textcolor{white}{\textbf{Paper}} &
+\textcolor{white}{\textbf{Target}} &
+\textcolor{white}{\textbf{Techniques Used}} &
+\textcolor{white}{\textbf{Result}} &
+\textcolor{white}{\textbf{Limitations}} &
+\textcolor{white}{\textbf{Our Proposal}} \\
+\hline
+\endfirsthead
+\rowcolor{tablehead}
+\textcolor{white}{\textbf{Paper}} &
+\textcolor{white}{\textbf{Target}} &
+\textcolor{white}{\textbf{Techniques Used}} &
+\textcolor{white}{\textbf{Result}} &
+\textcolor{white}{\textbf{Limitations}} &
+\textcolor{white}{\textbf{Our Proposal}} \\
+\hline
+\endhead
+\cite{dong2021} &
+Real-time survivor detection for post-disaster SAR. &
+UAV, thermal camera, YOLOv4-Tiny, GPS, AI. &
+Fast, accurate survivor detection in real time. &
+No 3D mapping, damage assessment, or route planning. &
+Integrate visual SLAM and 3D mapping with survivor detection for better rescue decisions. \\
+\hline
+\cite{asad2023} &
+Automatic disaster damage assessment from UAV images. &
+UAV images, semantic segmentation, SegFormer, deep learning. &
+Accurate damage detection and area segmentation. &
+No victim detection, SLAM, or emergency navigation. &
+Combine damage assessment with visual SLAM for real-time disaster mapping. \\
+\hline
+\cite{hanifa2022} &
+Earthquake damage mapping using UAV imagery, case study of the 2021 Mw 6.2 Mamuju-Majene, Indonesia, earthquake during the COVID-19 pandemic. &
+UAV, photogrammetry, GIS, geospatial mapping. &
+Produced accurate post-disaster damage maps. &
+Manual analysis, no AI or real-time processing. &
+Use AI and visual SLAM for automated, real-time damage mapping. \\
+\hline
+\cite{martinez2021} &
+Low-cost UAV-based search and rescue system. &
+UAV, RGB camera, Tiny-YOLOv3, smartphone AI, GPS. &
+High-accuracy real-time human detection. &
+No SLAM, mapping, or damage assessment. &
+Integrate visual SLAM and 3D reconstruction with victim detection. \\
+\hline
+\cite{chen2025} &
+Review how drones with cameras or LiDAR are used to map landslide areas for disaster monitoring. &
+Summarizes photogrammetry (SfM plus multi-view stereo), LiDAR scanning, and approaches combining both, drawn from many past studies. &
+Fixed-wing drones cover more ground and fly longer; multirotors are better up close. Cameras are cheap but fail in fog and rain. LiDAR stays accurate but costs more. Combining both boosts accuracy 20--40\%. &
+It is a review only, with no new experiments of its own, and the numbers come from different studies done under different conditions, so they do not compare perfectly. &
+We use their trade-off numbers to justify a fixed-wing, camera-only platform for our project on cost and weight grounds. \\
+\hline
+\end{longtable}

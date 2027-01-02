@@ -1,0 +1,80 @@
+\documentclass[12pt]{report} 
+%-----------------------------------------------------------------
+% LaTeX template for a Bachelor Capstone Project Report/Thesis 
+% (CSE 499) of the Department of Computer Science and Engineering 
+% at the University of Liberal Arts Bangladesh (ULAB)
+
+% Written By: Muhammad Abul Hasan, PhD
+% Date Updated: November 09, 2022 (v1.4)
+% For any comments or suggestions: muhammad.hasan@cse.green.edu.bd
+%-----------------------------------------------------------
+\usepackage{ulabcse499}
+
+% Change the name and designation of Examiners as required
+\def\ExaminerOne {First Examiner's Name\xspace}
+\def\ExaminerOnePosition{First Examiner's Position\xspace}
+%
+\def\ExaminerTwo {Second Examiner's Name\xspace}
+\def\ExaminerTwoPosition{Second Examiner's Position\xspace}
+%
+\def\ExaminerThree {Third Examiner's Name\xspace}
+\def\ExaminerThreePosition{Third Examiner's Position\xspace}
+%
+
+%-----------------------------------------------------------
+% Set your report/thesis particulars 
+%-----------------------------------------------------------
+%
+% Use one: Thesis/Capstone project report/Project report
+\def\RoportType{Capstone project report\xspace} 
+%\def\RoportType{Thesis\xspace}
+%\def\RoportType{Project report\xspace}
+%
+\def\ReportTitle{Cost-Effective \& High-Speed Fixed-Wing MAV for Computer Vision-Driven 3D Reconstruction and SLAM\xspace}
+%
+\def\Supervisor{Muhammad Golam Kibria, PhD\xspace} 
+\def\SupervisorPosition{Professor \& Dean, School of Science and Engineering\xspace}
+%
+%\def\reportSubmissionDate{\today}
+\def\reportSubmissionDate{[2 September, 2026]}
+\def\reportSubmissionTerm{[Fall 2026]}
+
+%-----------------------------------------------------------
+% Set your group members particulars 
+%-----------------------------------------------------------
+%
+\def\numberOfAuthors{5} % write 1, 2, 3, 4, or 5 (depends on group)
+%
+\def\firstAuthor{Shahriar Tanveer\xspace} 
+\def\firstAuthorID{233014009\xspace}
+
+%
+\def\secondAuthor{Muhammad As-Adur Rahman Sajid\xspace} 
+\def\secondAuthorID{233014037\xspace} 
+
+%
+\def\thirdAuthor{Priyangbada Pikee Ranjinee\xspace} 
+\def\thirdAuthorID{233014097\xspace} 
+
+%
+\def\fourthAuthor{Zeesad E Arham\xspace} 
+\def\fourthAuthorID{233014127\xspace} 
+
+%
+\def\fifthAuthor{Abu Bakor Siddiq\xspace} 
+\def\fifthAuthorID{233014151\xspace} 
+
+%-----------------------------------------------------------
+\begin{document}
+\input{./Setup/front}
+%-----------------------------------------------------------
+% Include Chapters 
+%-----------------------------------------------------------
+ \include{./Chapters/chapter1}
+ \include{./Chapters/chapter2}
+ \include{./Chapters/chapter3}
+ \include{./Chapters/chapter4}
+ \include{./Chapters/chapter5}
+%-----------------------------------------------------------
+\input{./Setup/rear}
+\end{document}

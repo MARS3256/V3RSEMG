@@ -1,0 +1,205 @@
+\chapter{Methodology}
+
+
+
+The Aircraft platform flies autonomously and sends real time First Person View HD video back to the ground station alongside telemetry data. Then that is utilized to create 3D reconstruction of the environment.
+
+\section{Drone System Basic Methodology}
+
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figures/2.4.png}
+    \caption{Drone System Basic Methodology}
+\end{figure}
+
+
+
+\subsection{System Control and Hardware Methodology}
+
+The onboard hardware methodology couples high-frequency closed-loop flight control with real-time video telemetry processing across three distinct operational layers.
+
+\subsection{Sensing and Input Acquisition}
+\begin{itemize}
+    \item \textbf{Inertial \& Spatial Sensing:} A 6-axis Inertial Measurement Unit (IMU) samples 3D angular rotation rates and linear acceleration to track micro-changes in aircraft orientation. Simultaneously, an onboard GPS module acquires absolute spatial coordinates, ground speed, and altitude to inform global trajectory tracking.
+    \item \textbf{Control \& Visual Signals:} An ExpressLRS receiver decodes pilot input vectors (pitch, roll, throttle) via CRSF serial protocol. Concurrently, a lightweight FPV camera streams a raw analog video feed to the avionics suite.
+\end{itemize}
+
+\subsection{Avionics Processing \& Control Loop}
+\begin{itemize}
+    \item \textbf{State Estimation:} The flight controller's state estimator fuses high-frequency IMU motion metrics with absolute GPS position fixes, creating an accurate real-time estimate of aircraft attitude and flight dynamics.
+    \item \textbf{PID Control \& Elevon Mixing:} The PID control loop calculates error vectors between target inputs and estimated states. To maneuver the tail-less flying wing airframe, the controller algebraically mixes pitch and roll corrections into elevon control surface signals:
+    \begin{equation}
+        \text{Servo}_{\text{Left}} = u_{\text{pitch}} + u_{\text{roll}}
+    \end{equation}
+    \begin{equation}
+        \text{Servo}_{\text{Right}} = u_{\text{pitch}} - u_{\text{roll}}
+    \end{equation}
+    \item \textbf{OSD Telemetry Overlay:} An onboard On-Screen Display (OSD) chip pulls telemetry variables (battery voltage, ground speed, and altitude) from the state estimator and superimposes a real-time data graphic directly onto the video feed.
+\end{itemize}
+
+\subsection{Actuation and Video Transmission}
+\begin{itemize}
+    \item \textbf{Control Surface \& Thrust Execution:} Dual digital servos receive PWM signals from the mixer to drive elevon surface deflections, while the Electronic Speed Controller (ESC) adjusts motor RPM to meet throttle demands.
+    \item \textbf{Telemetry Broadcast:} The 5.8\,GHz Video Transmitter (VTX) broadcasts the composite OSD video stream back to the ground station receiver for continuous flight monitoring.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figures/s2.png}
+    \caption{Detailed onboard System Architecture}
+\end{figure}
+
+\section{Airframe and Power System}
+
+Fixed wing airframe with elliptical flying wing planform has been chosen, where all of the components are encapsulated within the wing without any distinct fuselage that creates drag.
+
+\subsection{Advantages of a fixed wing, smaller size, and higher speed}
+
+Compared to a quadcopter, a small fixed-wing airframe offers several advantages for this project:
+
+\begin{itemize}[leftmargin=1.2cm]
+\item 3--5x higher efficiency at high cruise speed \cite{miao2025}
+\item A backpackable footprint that a single operator can carry and launch
+\item Wind shedding \cite{shyy2005}
+\item Low rotational inertia
+\item A silent, low radar profile that is hard to spot
+\item Kinetic evasion
+\item High impact safety
+\end{itemize}
+
+
+\begin{table}[H]
+\centering
+\caption{Differences between quadcopter and fixed-wing platforms}
+\label{tab:quad-vs-fixed}
+\begin{tabular}{|p{5.5cm}|p{5.5cm}|}
+\hline
+\rowcolor{tablehead}
+\textcolor{white}{\textbf{Quadcopter}} & \textcolor{white}{\textbf{Fixed Wing}} \\
+\hline
+Low efficiency, speed, and endurance \cite{miao2025} & High efficiency, speed, and endurance \cite{miao2025} \\
+\hline
+High maneuverability and hovering & Naturally flies straight, which is good for 3D mapping \\
+\hline
+Vertical take-off and landing (VTOL) & Low maneuverability in tight spaces; tricky to take off and land \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Figures/2.1.png}
+    \caption{Differences between quadcopter and fixed-wing platforms}
+\end{figure}
+
+
+% \placeholderfig{6cm}{Design inspirations: flying-wing aircraft, the Stormchaser SC60 (592 km/h), a twin-boom propeller aircraft, and an early flying-wing glider}{fig:design-inspirations}{[Image here: four reference photographs used as design inspiration, a flying-wing military aircraft, the Stormchaser SC60 racing glider, a twin-engine propeller aircraft, and an early low-wing racing plane]}
+\newpage
+High camber airfoils were also considered for higher efficiency. Reflexed camber wings work better at small scale, are easy to manufacture, and variable geometry can later be implemented with model predictive control (MPC).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{Figures/2.3.png}
+    \caption{Reflexed camber airfoil cross-sections and control surface deflection for take-off, cruise, maximum manoeuvre, approach, and landing}
+\end{figure}
+% \placeholderfig{6.5cm}{Reflexed camber airfoil cross-sections and control surface deflection for take-off, cruise, maximum manoeuvre, approach, and landing}{fig:airfoil}{[Image here: airfoil cross-section diagrams comparing airfoils with thickness (E387, S1223, MH32) against thin-plate airfoils at 2\%, 5\%, and 10\% camber, alongside a diagram of control-surface deflection angles for take-off, cruise, and landing]}
+
+
+\subsection{Advantages of Li-ion versus Li-Po cells}
+
+\begin{itemize}[leftmargin=1.2cm]
+\item \textbf{Higher energy density:} stores up to 2x more energy by weight than standard LiPo cells \cite{vignesh2023,miao2025}
+\item \textbf{Longer flight endurance:} extends total flight time significantly due to the larger capacity \cite{vignesh2023,miao2025}
+\item \textbf{Lower capacity degradation:} suffers much less capacity loss over hundreds of charge-discharge cycles \cite{park2023,vignesh2023}
+\item \textbf{Safer structural housing:} uses rigid cylindrical steel casings that resist punctures and physical impacts \cite{park2023}
+\item \textbf{Zero pack swelling:} eliminates the dangerous gassing and physical puffing common in old LiPo pouches \cite{park2023}
+\item \textbf{Lower self-discharge rate:} retains charge for months when sitting idle in storage \cite{park2023,vignesh2023}
+\end{itemize}
+
+
+
+\newpage
+\section{Materials and Components}
+COTS components will be used for the design.
+\begin{itemize}[leftmargin=1.2cm]
+\item Low voltage servos
+\item Brushless DC motor
+\item GPS module
+\item Flight controller
+\item RC transmitter/receiver (TX/RX)
+\item Video transmitter/receiver (TX/RX)
+\item Camera
+\item Li-ion battery
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figures/3.3.PNG}
+    \caption{Onboard hardware: brushless motor and propeller, flight controller board, GPS receiver module, and FPV camera}
+\end{figure}
+
+\newpage
+\section{SLAM and 3D Reconstruction}
+
+\subsection{Optical 3D reconstruction Methodology}
+
+\begin{itemize}[leftmargin=1.2cm]
+\item \textbf{Passive sensing:} uses ambient light and multi-angle 2D images. Software calculates depth using pixel matching, parallax, and related cues.
+\item \textbf{Stereo vision:} uses two cameras, or two drones, at known distances.
+\item \textbf{Structure from Motion (SfM):} tracks features across a sequence of images.
+\end{itemize}
+
+The basic reconstruction pipeline takes first-person-view (FPV) stream data (image, location, orientation, and timestamp), uses multiple image frames with location data to compute an accurate depth map, and then uses the depth maps to build a 3D reconstructed mesh of the landscape. We will implement the Structure from Motion (SfM) method in our system.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figures/2.5.png}
+    \caption{3D reconstruction basic methodology: from FPV stream data, to depth map, to reconstructed 3D scene}
+\end{figure}
+% \placeholderfig{5.5cm}{3D reconstruction basic methodology: from FPV stream data, to depth map, to reconstructed 3D scene}{fig:recon-pipeline}{[Image here: a three-stage flow diagram showing raw flight video frames converted to a colour depth map, then converted to a textured 3D mesh of a flooded riverside village]}
+
+\subsection{Comparison to LiDAR systems}
+
+A camera-only system is smaller, lighter, and cheaper than a LiDAR-based survey drone, has no moving parts, captures rich visual context such as color and text, supports direct object classification, and is harder to detect. Commercial LiDAR survey drones such as the Wingtra platform cost roughly \$20,000 to \$100,000.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/2.5a.jpg}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/2.5b.png}
+    \end{minipage}
+    \caption{Commercial LiDAR survey drone (Wingtra) 20,000+\$ vs. our proposed drone }
+
+\end{figure}
+
+% \placeholderfig{6cm}{A commercial LiDAR survey drone (Wingtra) used for cost and size comparison}{fig:wingtra}{[Image here: photograph of an operator holding a Wingtra fixed-wing LiDAR survey drone]}
+
+Simultaneous localization and mapping (SLAM) is included in the pipeline for GNSS-denied environments, such as electronic jamming zones or remote areas with no reliable satellite signal.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figures/2.6.PNG}
+    \caption{Point-cloud and 3D mesh reconstructions of buildings generated from SLAM}
+\end{figure}
+% \placeholderfig{6.5cm}{Point-cloud and 3D mesh reconstructions of buildings generated from SLAM, alongside the camera trajectory used to produce them}{fig:slam-pointcloud}{[Image here: four SLAM outputs, colored building point clouds, a dense mesh of a street block, and a camera trajectory ring around a small building]}
+
+
+
+
+
+% \placeholderfig{6.5cm}{Onboard hardware: brushless motor and propeller, flight controller board, GPS receiver module, and FPV camera}{fig:components}{[Image here: close-up photographs of a small brushless motor with propeller, a flight controller PCB, a tiny GPS receiver module, and an FPV camera module]}
+
+
+% \section{Disaster Response}
+
+% Camera-based SLAM and 3D reconstruction can support disaster response in several ways:
+
+% \begin{itemize}[leftmargin=1.2cm]
+% \item \textbf{On-the-fly hazard mapping:} real-time SLAM constructs spatial maps of terrain shifts for safe rescue routing.
+% \item \textbf{Rapid post-disaster 3D models:} generates accurate 3D reconstruction meshes of affected zones for structural triage.
+% \item \textbf{Visual search and rescue (SAR):} computer vision models track human silhouettes and clothing contrast in unmapped spaces.
+% \item \textbf{Change detection analytics:} automatically compares post-disaster video feeds against historical baseline maps to isolate damage.
+% \end{itemize}

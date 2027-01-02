@@ -4,6 +4,35 @@ Newest entry first. One entry per task card or meaningful work chunk.
 
 ---
 
+## 2027-01-02 — Two-column text, full-width tables and figures
+
+Status: done. Files changed: `docs/paper/latex/main.tex`, `docs/paper/latex/Chapters/sec3_method.tex`, `docs/paper/latex/Chapters/sec4_results.tex`, `docs/paper/latex/main.pdf`.
+- Switched `main.tex` from `onecolumn` to `twocolumn` (text and abstract in two columns; title/author block spans the page).
+- All floats now span both columns: 5 figures in `sec3_method.tex` and 6 tables + 3 figures in `sec4_results.tex` use `figure*`/`table*` with `[t]`.
+- **Verification:** Tectonic exited 0; 19 pages. `pymupdf` confirmed abstract/Introduction occupy two columns on page 1 (x≈61–301 and 312–552), every table (I–IX) spans x≈61–552, and all figures span x≈71–546; no unresolved references (`??` absent). Next step: none.
+
+---
+
+## 2027-01-02 — Paper title, heading style, and tables VIII–X removed
+
+Status: done. Files changed: `docs/paper/latex/main.tex`, `docs/paper/latex/ieeev3r.sty`, `docs/paper/latex/Chapters/sec4_results.tex`, `docs/paper/latex/Chapters/sec5_discussion.tex`, `docs/paper/latex/Chapters/sec6_future.tex`, `docs/paper/latex/main.pdf`.
+- Title changed to "V3R Rescue Mapper : Drone Video Stream to 3D Reconstruction for Disaster Mapping and Pathfinding for Rescue Operations." (`main.tex` and `\hypersetup` pdftitle).
+- Section headings redefined via `\@startsection` to `\large\bfseries\centering` (12pt bold, larger than the 10pt bold author names); all subsection headings are now bold.
+- Removed Results tables VIII (`tab:critical`), IX (`tab:own_runs`), X (`tab:selftest`) along with the now-empty "Summary of Critical Verified Metrics" subsection; updated remaining cross-references (`sec5_discussion.tex` table range to `tab:planning`, `sec6_future.tex` table ref to text, `sec4_results.tex` undefined `tab:aerial_mill19` to `tab:planning`).
+- **Verification:** `.venv/Scripts/tectonic.exe -X compile docs/paper/latex/main.tex` exited 0 (warnings only); `pymupdf` confirmed new title, tables I–IX only, section heading font size 11.96pt bold, and subsection headings 10pt bold. Next step: none.
+
+---
+
+## 2027-01-02 — Single-column IEEE LaTeX paper built with verified primary-paper results
+
+Status: done. Created modular single-column IEEE conference paper in `docs/paper/latex/` mirroring `docs/paper/old/` structure (`main.tex`, `ieeev3r.sty`, `references.bib`, `Chapters/`, `Figures/`, `Images/`, omitting thesis frontmatter pages) and compiled `docs/paper/latex/main.pdf` via portable Tectonic 0.17.0 installed in `.venv/Scripts/tectonic.exe` (plus `matplotlib`, `pillow`, `pymupdf` in `.venv`).
+- **Authentic benchmark verification (arXiv HTML tables):** Downloaded and parsed primary papers for Solv3R (2611.02857v2), Déjà View (2605.30215v3), Delta3R (2612.31363v1), Memor (2612.38632v1), PLANING (2601.22046v5), MIRAGE (2610.12568v2), M3 (2603.16844), Madhiha et al. (2612.18392v1), On-the-Fly3R (2609.00923v1), Speed3R (2603.08055v1), MapAnything (2509.13414v3), Human3R (2510.06219v2), YOLO-World (2401.17270), and secondary papers (VI3, ConsCa, UAV-3DGS, Splat-Nav, HCOA*, SE(2) NavMesh, TopoNav, ODHSR). Separated incompatible protocols into clean tables (offline 24-view, streaming H100, SpatialBench Dense 119 scenes, TDX/Long-Context 2,048 views, Mill19 aerial, PLANING, M3, MIRAGE).
+- **Inconsistencies fixed (in both `docs/paper/paper.md` and LaTeX):** Corrected author lists (DROID-SLAM, MASt3R-Fusion, Speed3R, ConsCa + added missing authors for VI3, HumanSplatHMR, CoGS, HorizonNav, RiskNBV, GeoVerse, AquaFlow, TUDF, Splat-Nav, HCOA*, SE(2) NavMesh, TopoNav, UAV-3DGS); removed reserved/duplicate ref slots ([24], [28], [31]); separated Human3R ViT-S/672 (15.6 FPS, WA-MPJPE 129.9) from ViT-L/896 (5.1–5.4 FPS, 112.2); fixed detection open-vocab vs. closed-vocab labels (RF-DETR, YOLO11l-seg, YOLOv8l-seg, SAFE-Net are closed-vocab); distinguished mean centroid (Eq. 4) from robust median lifting (Eq. 7); noted exact run statuses (`180219` finished, others stopped) and DirectML CPU fallback for `aten::_upsample_bicubic2d_aa.out`; corrected LiDAR/camera cost ratio to 4.8x–6.5x; converted all `paper.md` equations to rendered LaTeX (`$...$` / `$$...$$`).
+- **Figures:** 3 Nano Banana diagrams (`fig_overview_pipeline.jpg`, `fig_detection_lifting.jpg`, `fig_height_aware_grid.jpg`), 4 compact Mermaid flowcharts (`.mmd` in `Figures/`, PNGs in `Images/`), downloaded cited arXiv PNGs (`ext_solv3r_method.png`, `ext_solv3r_streaming_qual.png`, `ext_dejaview_method.png`, `ext_delta3r_pipeline.png`, `ext_madhiha_sar_pipeline.png`), and 4 matplotlib charts generated from verified values.
+- **Verification:** `tectonic main.tex` exited 0; visually inspected rendered pages via `pymupdf`. Next step: replace placeholder `name.cse@ulab.edu.bd` emails with final verified addresses if needed and run remaining engines (Déjà View, Memor, Delta3R) on ground-truth aerial benchmarks when hardware permits.
+
+---
+
 ## 2026-01-02 — Paper restructured to pipeline-first (v2), literature expanded, glossary added
 
 Status: draft v2 written. User feedback addressed: (a) the paper now centers the end-to-end pipeline

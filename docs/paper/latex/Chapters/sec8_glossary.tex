@@ -1,0 +1,63 @@
+\section{Glossary}
+\label{sec:glossary}
+
+Terms and symbols are grouped by purpose and used consistently throughout this paper.
+
+\subsection{Datasets and Benchmarks}
+\begin{description}[leftmargin=1.4em,style=sameline,itemsep=1.5pt,font=\small\bfseries]
+    \item[3DAeroRelief] Post-disaster 3D UAV benchmark built from Hurricane Ian imagery via SfM/MVS~\cite{aerorelief2026}.
+    \item[Cambridge Landmarks] Outdoor visual relocalization benchmark evaluated by Solv3R~\cite{kwak2026solv3r}.
+    \item[DTU / ETH3D / 7-Scenes / NRGBD] Standard multi-view pointmap, depth, and surface reconstruction benchmarks~\cite{kwak2026solv3r,burzio2026dejaview}.
+    \item[EMDB-1 / EMDB-2 / RICH] Local human mesh and global human motion benchmarks used by Human3R~\cite{chen2026human3r}.
+    \item[LVIS minival] Long-tail open-vocabulary object detection benchmark used by YOLO-World~\cite{cheng2024yoloworld}.
+    \item[Mill19 (Rubble / Building)] Large-scale aerial drone reconstruction scenes evaluated by Solv3R~\cite{kwak2026solv3r}.
+    \item[Oxford Spires / M2DGR / INS] Metric RGB--LiDAR--IMU trajectory benchmarks used by MIRAGE~\cite{wang2026mirage}.
+    \item[ScanNet / ScanNet++ / FAST-LIVO2] Indoor/outdoor reconstruction and rendering benchmarks~\cite{jiang2026planing,ren2026m3}.
+    \item[Sintel / TUM-dyn / Bonn / KITTI] Standard video depth and streaming camera trajectory benchmarks~\cite{kwak2026solv3r,burzio2026dejaview}.
+    \item[SpatialBench Dense] 119-scene, 16-dataset streaming benchmark (109 official + 10 Oxford Spires) used by Delta3R~\cite{liu2026delta3r}.
+    \item[TDX / Long-Context] 23-dataset (2--128 views) and up to 2{,}048-view benchmarks used by Memor~\cite{keetha2026memor}.
+    \item[UAV-SURV] 6{,}122-image UAV flood survivor detection dataset used by SAFE-Net~\cite{sivapuram2026safenet}.
+    \item[uHumans2] Semantic 3D scene-graph navigation benchmark used by HCOA*~\cite{psomiadis2025hcoa}.
+\end{description}
+
+\subsection{Models, Methods, and Systems}
+\begin{description}[leftmargin=1.4em,style=sameline,itemsep=1.5pt,font=\small\bfseries]
+    \item[A* / ASA / HCOA*] Admissible best-first graph search; A*-String-Pulling-A*~\cite{shi2026se2nav}; Hierarchical Class-Ordered A*~\cite{psomiadis2025hcoa}.
+    \item[CUT3R / TTT3R / Spann3R / Point3R] Online feed-forward / recurrent 3D reconstruction baselines~\cite{wang2025cut3r,kwak2026solv3r}.
+    \item[Delta3R / FDA] Streaming 3D model using Frame-wise Delta Attention for fixed-size recurrent memory~\cite{liu2026delta3r}.
+    \item[D\'ej\`a View] Weight-tied looped transformer with step-count knob $K$~\cite{burzio2026dejaview}.
+    \item[DROID-SLAM / MASt3R-SLAM] Optimization-backed dense visual SLAM baselines~\cite{teed2021droid,murai2025mast3rslam}.
+    \item[Human3R / ODHSR] Online 4D human-and-scene reconstruction methods~\cite{chen2026human3r,zhang2025odhsr}.
+    \item[M3] Monocular 3DGS SLAM coupling a dense matching head with a multi-view foundation model~\cite{ren2026m3}.
+    \item[Memor] 6\,B-parameter shared scene memory decoded by task-specific queries~\cite{keetha2026memor}.
+    \item[MIRAGE] Metric LiDAR--IMU-anchored feed-forward Gaussian reconstruction framework~\cite{wang2026mirage}.
+    \item[PLANING] Loosely coupled triangle--Gaussian streaming reconstruction framework~\cite{jiang2026planing} (distinct from our \emph{route planner}).
+    \item[RF-DETR / YOLO11l-seg] Closed-vocabulary flood segmentation models benchmarked in~\cite{madhiha2026flood}.
+    \item[Solv3R] 3D looped transformer acting as an iteration-independent multi-view solver~\cite{kwak2026solv3r}.
+    \item[TUDF / 3DGS / NeRF] Truncated unsigned distance field~\cite{yu2026tudf}; 3D Gaussian Splatting~\cite{kerbl2023gs}; Neural Radiance Fields~\cite{mildenhall2020nerf}.
+    \item[YOLO-World] Real-time open-vocabulary detector with RepVL-PAN~\cite{cheng2024yoloworld}.
+\end{description}
+
+\subsection{Mathematical Symbols and Metrics}
+\begin{description}[leftmargin=1.4em,style=sameline,itemsep=1.5pt,font=\small\bfseries]
+    \item[$\mathcal{U}, \mathbf{S}_k, \mathbf{F}_i, W$] Stationary update operator, solver state at iteration $k$, view-$i$ features, and shared weights (Eq.~\eqref{eq:loop}).
+    \item[$\gamma, \varepsilon, r_k$] Stopping threshold ($\gamma=0.02$), numerical stabilizer, and relative update norm (Eq.~\eqref{eq:stop}).
+    \item[$\Sim, s, \mathbf{R}, \mathbf{t}$] Similarity transform with uniform scale $s$, rotation $\mathbf{R}\in\SO$, translation $\mathbf{t}\in\mathbb{R}^3$ (Eq.~\eqref{eq:sim3}).
+    \item[$\bm{\gamma}_i, \bm{\mu}_i, \bm{\delta}_i, \rho_i$] Mean centroid, robust median 3D point, axis-aligned extent, and camera-relative distance (Eqs.~\eqref{eq:centroid}--\eqref{eq:dist}).
+    \item[$h_c, \smax$] Per-cell median height and maximum allowable step height between neighbors (Eq.~\eqref{eq:step}).
+    \item[$g(n), h(n), f(n)$] A* path cost so far, admissible heuristic, and priority value $f(n)=g(n)+h(n)$.
+    \item[ATE / $\mathrm{ATE}_{\mathrm{norm}}$ / RPE] Absolute trajectory error (m), radius-normalized ATE ratio, and relative pose error.
+    \item[AUC@$\theta$ / AbsRel / $\delta_{1.25}$] Area under pose-error curve at $\theta^\circ$, absolute relative depth error, and ratio-inlier accuracy.
+    \item[Ch-L2 / NC / IR / $\tau$] Chamfer-L2 distance, normal consistency, pointmap inlier ratio, and relative inlier threshold ($1.03\%$).
+    \item[mAP / AP / PSNR / SSIM / LPIPS] Detection mean average precision and rendering fidelity metrics.
+    \item[n/r, n/m] \emph{Not reported} in the cited source paper; \emph{not measured} in our experiments.
+\end{description}
+
+\subsection{Hardware, Deployment, and Domain Terms}
+\begin{description}[leftmargin=1.4em,style=sameline,itemsep=1.5pt,font=\small\bfseries]
+    \item[DirectML / ONNX] Windows GPU backend (used with AMD RX~5700~XT) and portable detector inference runtime.
+    \item[KV Cache] Cached key--value context allowing solved views to be reused without recomputation~\cite{kwak2026solv3r}.
+    \item[RTMP / WebSocket] Low-latency streaming transports used for live UAV feeds~\cite{maikos2026uav3dgs}.
+    \item[SAR / UAV / SfM / MVS] Search and rescue; unmanned aerial vehicle; structure-from-motion; multi-view stereo.
+    \item[TSDF / QEM] Truncated signed distance function fusion and quadric edge-collapse mesh decimation.
+\end{description}

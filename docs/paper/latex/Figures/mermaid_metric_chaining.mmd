@@ -1,0 +1,14 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Arial, Helvetica, sans-serif', 'fontSize': '14px', 'primaryColor': '#EEF4FA', 'primaryBorderColor': '#4A77A8', 'primaryTextColor': '#1B365D', 'lineColor': '#334155', 'background': '#FFFFFF'}}}%%
+flowchart LR
+    A["Window W_k<br/>(Overlap)"] --> B["Estimate Sim(3)<br/>p = s R p + t"]
+    B --> C{"RMSE <=<br/>tau_rmse?"}
+    C -- No --> D["Reject Window &<br/>Log Count"]
+    C -- Yes --> E["Chain & Z-Up<br/>Leveling"]
+    E --> F{"Metric Ref.?<br/>(Alt/IMU/Scale)"}
+    F -- Yes --> G(["METRIC Map<br/>Enable A*"])
+    F -- No --> H["RELATIVE Map<br/>Refuse Route"]
+    classDef navy fill:#1B365D,stroke:#1B365D,color:#ffffff,stroke-width:1.5px;
+    classDef teal fill:#2B8A7E,stroke:#2B8A7E,color:#ffffff,stroke-width:1.5px;
+    classDef gate fill:#EEF4FA,stroke:#4A77A8,color:#1B365D,stroke-width:1.5px;
+    classDef err fill:#FEE2E2,stroke:#DC2626,color:#991B1B,stroke-width:1.5px;
+    class A,E navy; class G teal; class B,C,F gate; class D,H err;

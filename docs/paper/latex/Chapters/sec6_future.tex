@@ -1,0 +1,14 @@
+\section{Future Work}
+\label{sec:future}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=2.5pt]
+    \item \textbf{Complete cross-engine laptop benchmarks:} Integrate and execute D\'ej\`a View~\cite{burzio2026dejaview}, Memor~\cite{keetha2026memor}, and Delta3R~\cite{liu2026delta3r} on shared hardware alongside peak-VRAM instrumentation and ground-truth disaster sequences (\eg, 3DAeroRelief~\cite{aerorelief2026}) to measure ATE, Chamfer distance, and runtime directly.
+    \item \textbf{True 3D / multi-level routing:} Upgrade the height-aware grid to a weighted traversability graph or Z-connected 3D A*~\cite{tang2026traversability,du2026toponav} to handle overhangs, collapsed floors, and stacked debris.
+    \item \textbf{Corridor and clearance refinement:} Smooth discrete A* polylines while preserving formal obstacle clearance via safe polytope corridors or TUDF-coupled optimization~\cite{chen2025splatnav,yu2026tudf}.
+    \item \textbf{Semantic, slope, and heading costs:} Incorporate semantic class penalties and hierarchical class-ordered search (HCOA*~\cite{psomiadis2025hcoa}), DEM-style slope costs~\cite{terrain_astar2026}, and yaw-aware SE(2) navigation meshes~\cite{shi2026se2nav}.
+    \item \textbf{Automated metric scale recovery:} Evaluate inertial-only preintegration (VI3~\cite{lozano2026vi3}), context-aware cross-window scale anchoring (ConsCa~\cite{lu2026consca}), and LiDAR--IMU anchoring (MIRAGE~\cite{wang2026mirage}) when onboard sensors are present.
+    \item \textbf{Large-area UAV mapping and connectivity checks:} Incorporate retrieval-guided subset selection and loop closure from On-the-Fly3R~\cite{shen2026onthefly3r} for multi-kilometre flights, plus sampling-based reachability checks~\cite{amjad2026horizonnav} to distinguish blocked targets from incomplete map coverage.
+    \item \textbf{Risk-aware active planning:} Layer average-value-at-risk (AVAR) planning and next-best-view selection~\cite{khass2025risknbv} so drones prioritize uncertain occluded zones near candidate victims.
+    \item \textbf{Enhanced human and aerial perception:} Combine aerial-specific feature enhancements~\cite{sivapuram2026safenet,madhiha2026flood} with online 3D human/object modeling~\cite{zhang2025odhsr,chen2026human3r,guo2026tagsplat,liang2026shapegaussian,zong2026humansplathmr,yin2025easyret3d,bright2026cogs} and domain adaptation techniques~\cite{xu2026aquaflow,ren2026geoverse} when compute permits.
+    \item \textbf{Hardware acceleration on non-NVIDIA laptops:} Replace the CPU-falling-back bicubic anti-aliasing operator under DirectML (or export Solv3R/ONNX subgraphs cleanly) to close the GPU--CPU gap observed in our DirectML versus CPU self-test.
+\end{enumerate}

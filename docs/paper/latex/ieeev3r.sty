@@ -1,0 +1,129 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ieeev3r}[2027/01/02 Single-column IEEE conference styling for V3R-Rescue-Mapper]
+
+% Page geometry: comfortable single-column IEEE-style layout with crisp footer clearance
+\RequirePackage[letterpaper,top=0.8in,bottom=0.92in,left=0.85in,right=0.85in,footskip=26pt]{geometry}
+
+% Encoding & typography (XeTeX/Tectonic-safe)
+\RequirePackage{iftex}
+\ifPDFTeX
+  \RequirePackage[utf8]{inputenc}
+  \RequirePackage[T1]{fontenc}
+\fi
+\RequirePackage{newtxtext}
+\RequirePackage{microtype}
+
+% Mathematics (full AMS + mathtools + bold math)
+\RequirePackage{amsmath}
+\RequirePackage{amssymb}
+\RequirePackage{amsfonts}
+\RequirePackage{mathtools}
+\RequirePackage{bm}
+
+% Graphics, floats, captions
+\RequirePackage{graphicx}
+\graphicspath{{./Images/}}
+\RequirePackage{float}
+\RequirePackage{placeins}
+\RequirePackage[font=small,labelfont=bf,labelsep=period]{caption}
+\RequirePackage{subcaption}
+
+% Tables
+\RequirePackage{booktabs}
+\RequirePackage{array}
+\RequirePackage{tabularx}
+\RequirePackage{multirow}
+\RequirePackage{makecell}
+\RequirePackage{longtable}
+\RequirePackage[table]{xcolor}
+\RequirePackage{adjustbox}
+
+% Lists, spacing, helpers
+\RequirePackage{enumitem}
+\RequirePackage{xspace}
+\RequirePackage{setspace}
+\RequirePackage{ragged2e}
+
+% IEEE-style palette matching diagrams
+\definecolor{v3rnavy}{RGB}{27,54,93}
+\definecolor{v3rsteel}{RGB}{74,119,168}
+\definecolor{v3rteal}{RGB}{43,138,126}
+\definecolor{v3ramber}{RGB}{217,119,6}
+\definecolor{v3rgray}{RGB}{100,116,139}
+\definecolor{rowalt}{RGB}{244,247,251}
+\definecolor{tablehead}{RGB}{27,54,93}
+\definecolor{bestbg}{RGB}{224,242,239}
+\definecolor{warnbg}{RGB}{254,243,199}
+
+% Column helpers for tabularx
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Table header styling helper (override makecell's \thead cleanly)
+\renewcommand{\thead}[1]{\textcolor{white}{\textbf{#1}}}
+\newcommand{\nr}{\textcolor{v3rgray}{n/r}}
+\newcommand{\nm}{\textcolor{v3rgray}{n/m}}
+
+% IEEE-style compressed numeric citations with clickable links (inspired by old/ulabcse499.sty)
+\RequirePackage{cite}
+\RequirePackage{url}
+\def\UrlBreaks{\do\/\do-\do_\do.}
+\RequirePackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=v3rnavy,
+    citecolor=blue,
+    urlcolor=blue,
+    pdfauthor={Muhammad As-Adur Rahman Sajid, Priyangbada Pikee Ranjinee, Abu Bakor Siddik, Shahriar Tanveer, Zeesad E Arham},
+    pdftitle={V3R Rescue Mapper : Drone Video Stream to 3D Reconstruction for Disaster Mapping and Pathfinding for Rescue Operations.},
+    pdfkeywords={drone, streaming reconstruction, 3D tracking, rescue routing, height-aware planning, open source}
+}
+
+% Subtle line spacing suitable for single-column reading
+\setstretch{1.08}
+
+% Slightly tighten float separation so pages stay dense and well sequenced
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{3pt}
+
+% Consistent equation spacing
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{4pt plus 1pt minus 1pt}%
+}
+
+% Clean section heading accents keeping IEEE numbering
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection-\Alph{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+
+% Section headings: larger than the author block, bold; subsections bold
+\makeatletter
+\renewcommand{\section}{%
+  \@startsection{section}{1}{\z@}%
+    {1.8ex plus 1.5ex minus 0.5ex}%
+    {0.8ex plus 1ex minus 0ex}%
+    {\normalfont\large\bfseries\centering}}
+\renewcommand{\subsection}{%
+  \@startsection{subsection}{2}{\z@}%
+    {1.6ex plus 1.5ex minus 0.5ex}%
+    {0.7ex plus 0.5ex minus 0ex}%
+    {\normalfont\normalsize\bfseries}}
+\makeatother
+
+% Reusable notation macros
+\newcommand{\Sim}{\mathrm{Sim}(3)}
+\newcommand{\SE}{\mathrm{SE}(3)}
+\newcommand{\SO}{\mathrm{SO}(3)}
+\newcommand{\smax}{s_{\max}}
+\newcommand{\ie}{\textit{i.e.}}
+\newcommand{\eg}{\textit{e.g.}}
+\newcommand{\etal}{\textit{et~al.}}
+\newcommand{\vs}{vs.\xspace}

@@ -1,0 +1,110 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ulabcse499}[2022/11/09 Capstone project/project package]
+\usepackage{float}
+\RequirePackage{microtype}
+\RequirePackage{mathpazo}
+\RequirePackage{textcase}
+\RequirePackage{ifthen}
+\RequirePackage{amssymb}
+\RequirePackage{graphicx}
+\RequirePackage[round]{natbib}
+\bibpunct{(}{)}{;}{a}{,}{,}
+\RequirePackage{multicol}
+\RequirePackage{xspace}
+\RequirePackage[dvipsnames]{xcolor}
+\RequirePackage{tcolorbox}
+\RequirePackage{tikz}
+\RequirePackage{longtable}
+\RequirePackage{colortbl}
+\RequirePackage{pdflscape}
+\RequirePackage{booktabs}
+\RequirePackage{enumitem}
+\RequirePackage{setspace}
+\usetikzlibrary{arrows}
+\usetikzlibrary{shapes.geometric}
+\RequirePackage{listings}
+\usepackage{newverbs}
+\newverbcommand{\cverb}{\color{blue}}{}
+\RequirePackage{titlesec}
+\titleformat{\chapter}[hang]{\Huge\bfseries}{\thechapter.}{0.5em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+\RequirePackage{tocloft}
+\setlength{\cftbeforetoctitleskip}{-1em}
+\setlength{\cftaftertoctitleskip}{1pt}
+\setlength{\cftbeforechapskip}{1pt}
+\setlength{\cftbeforesecskip}{0pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+\RequirePackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue,
+    urlcolor=blue,
+    linktoc=all
+}
+
+\tcbset{colback=Gray!10,colframe=black, boxrule=0pt}
+
+% set the default code style
+\lstdefinelanguage{latex} {morekeywords={def,begin,centering,end,xspace,hline,caption,label,textit,@article,@misc,cite,ref,chapter,section,subsection,subsubsection,include},morecomment=[l]{\%},}
+\lstset{
+    frame=single, % draw a frame at the top and bottom of the code block
+    backgroundcolor=\color{Gray!10}, 
+    tabsize=4, % tab space width
+    showstringspaces=true, % don't mark spaces in strings
+    numbers=left, % display line numbers on the left
+    commentstyle=\color{Red},
+    stringstyle=\color{ForestGreen},
+    basicstyle=\small\ttfamily, % basic font setting
+    emph={tabular,table,equation,figure,includegraphics,width,textwidth,title,author,journal,volume,pages,year,editor,url,howpublished,publisher},
+    emphstyle={\color{YellowOrange}},
+    keywordstyle=\color{blue},
+}
+
+\usepackage{geometry}
+\geometry{margin=0.8in}
+
+% Define custom colors
+\definecolor{ulabnavy}{RGB}{20,40,75}
+\definecolor{tablehead}{RGB}{31,73,125}
+
+% Reusable placeholder-figure command
+% \placeholderfig{height}{caption text}{label}{description of image/graph}
+\newcommand{\placeholderfig}[4]{%
+\begin{figure}[htbp]
+\centering
+\fbox{\parbox[c][#1][c]{0.85\textwidth}{\centering \itshape #4}}
+\caption{#2}
+\label{#3}
+\end{figure}
+}
+
+%-----------------------------------------------------------------
+\newcommand{\frontmatter}[1]{%
+    \ifthenelse{\equal{#1}{1}}
+    {\include{./FrontMatter/titlePage}
+    %\include{./abstract}
+    }
+    {\ifthenelse{\equal{#1}{2}}
+      {\include{./FrontMatter/titlePage2}
+       %\include{./abstract}
+      }
+      {\include{./FrontMatter/titlePage3}
+       \include{./FrontMatter/certificate3}
+       %\include{./abstract}
+      }
+    }
+  }
+
+\newcommand{\coverpage}[1]{%
+  \ifthenelse{\equal{#1}{1}} {
+	\include{./CoverPage/cover}}
+	{\ifthenelse{\equal{#1}{2}} 
+	  {\include{./CoverPage/cover2}}
+	  {\include{./CoverPage/cover3}}
+	}
+  }
+%-----------------------------------------------------------------
+\def\Department{Computer Science and Engineering\xspace}
+\def\University{University of Liberal Arts Bangladesh\xspace}
+\def\Degree{Bachelor of Science in Computer Science and Engineering\xspace}

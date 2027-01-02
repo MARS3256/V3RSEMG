@@ -1,0 +1,52 @@
+% !TEX program = pdflatex
+% V3R-Rescue-Mapper — Single-Column IEEE Conference Paper
+% Modular structure mirroring docs/paper/old (no thesis frontmatter pages)
+\documentclass[10pt,conference,onecolumn,letterpaper]{IEEEtran}
+
+% Separate styling package (layout, tables, math, hyperlinked IEEE citations)
+\usepackage{ieeev3r}
+
+% Clean author block (names from README.md; placeholder emails name.cse@ulab.edu.bd)
+\title{\fontsize{18}{22}\selectfont\textbf{V3R Rescue Mapper : Drone Video Stream to 3D Reconstruction for Disaster Mapping and Pathfinding for Rescue Operations.}}
+
+\author{%
+\begin{tabular}{ccc}
+\textbf{Muhammad As-Adur Rahman Sajid} & \textbf{Priyangbada Pikee Ranjinee} & \textbf{Abu Bakor Siddik} \\
+{\small Dept. of Computer Science \& Engineering} & {\small Dept. of Computer Science \& Engineering} & {\small Dept. of Computer Science \& Engineering} \\
+{\small University of Liberal Arts Bangladesh} & {\small University of Liberal Arts Bangladesh} & {\small University of Liberal Arts Bangladesh} \\
+{\small \href{mailto:sajid.cse@ulab.edu.bd}{\texttt{sajid.cse@ulab.edu.bd}}} & {\small \href{mailto:ranjinee.cse@ulab.edu.bd}{\texttt{ranjinee.cse@ulab.edu.bd}}} & {\small \href{mailto:siddik.cse@ulab.edu.bd}{\texttt{siddik.cse@ulab.edu.bd}}} \\[0.9em]
+\multicolumn{3}{c}{%
+\begin{tabular}{cc}
+\textbf{Shahriar Tanveer} & \textbf{Zeesad E Arham} \\
+{\small Dept. of Computer Science \& Engineering} & {\small Dept. of Computer Science \& Engineering} \\
+{\small University of Liberal Arts Bangladesh} & {\small University of Liberal Arts Bangladesh} \\
+{\small \href{mailto:tanveer.cse@ulab.edu.bd}{\texttt{tanveer.cse@ulab.edu.bd}}} & {\small \href{mailto:arham.cse@ulab.edu.bd}{\texttt{arham.cse@ulab.edu.bd}}}
+\end{tabular}}
+\end{tabular}
+}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{plain}
+\pagestyle{plain}
+
+% Abstract & Index Terms
+\input{./Chapters/abstract}
+
+% Consecutive IEEE Conference Sections
+\input{./Chapters/sec1_intro}
+\input{./Chapters/sec2_related}
+\input{./Chapters/sec3_method}
+\input{./Chapters/sec4_results}
+\input{./Chapters/sec5_discussion}
+\input{./Chapters/sec6_future}
+\input{./Chapters/sec7_conclusion}
+\input{./Chapters/sec8_glossary}
+
+% IEEE Linked Bibliography
+\FloatBarrier
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

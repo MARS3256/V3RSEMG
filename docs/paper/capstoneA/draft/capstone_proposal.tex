@@ -1,0 +1,950 @@
+\documentclass[12pt,a4paper]{report}
+
+% ---------- Packages ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{pdflscape}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{setspace}
+
+\definecolor{ulabnavy}{RGB}{20,40,75}
+\definecolor{tablehead}{RGB}{31,73,125}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=ulabnavy,
+    urlcolor=ulabnavy,
+    citecolor=ulabnavy,
+    pdftitle={Cost-Effective, High-Speed, Fixed-Wing MAV for Computer Vision-Driven 3D Reconstruction and SLAM},
+    pdfauthor={Shahriar Tanveer, Md. As-Adur Rahman Sajid, Priyangbada Pikee Ranjini, Zeesad E Arham, Abu Bakor Siddiq}
+}
+
+\renewcommand{\arraystretch}{1.2}
+
+% ---------- Reusable placeholder-figure command ----------
+% \placeholderfig{height}{caption text}{label}{description of image/graph}
+\newcommand{\placeholderfig}[4]{%
+\begin{figure}[htbp]
+\centering
+\fbox{\parbox[c][#1][c]{0.85\textwidth}{\centering \itshape #4}}
+\caption{#2}
+\label{#3}
+\end{figure}
+}
+
+\begin{document}
+
+% ======================================================
+% TITLE PAGE
+% ======================================================
+\begin{titlepage}
+\begin{center}
+
+\vspace*{0.3cm}
+{\LARGE \bfseries Cost-Effective, High-Speed, Fixed-Wing MAV for Computer Vision-Driven 3D Reconstruction and SLAM}
+
+\vfill
+by
+
+\vspace{0.5cm}
+{\bfseries
+Shahriar Tanveer (233014009)\\
+Md. As-Adur Rahman Sajid (233014037)\\
+Priyangbada Pikee Ranjini (233014097)\\
+Zeesad E Arham (233014127)\\
+Abu Bakor Siddiq (233014151)
+}
+
+\vfill
+Capstone project report (CSE 4098A) submitted in partial fulfillment of the\\
+requirements for the degree of
+
+\vspace{0.4cm}
+{\bfseries Bachelor of Science in Computer Science and Engineering}
+
+\vfill
+Under the supervision of
+
+\vspace{0.4cm}
+{\bfseries Muhammad Golam Kibria, PhD\\
+Professor \& Head\\
+Department of Computer Science and Engineering}
+
+\vfill
+\fbox{\parbox[c][2cm][c]{3.5cm}{\centering \itshape [Image here: ULAB logo]}}
+
+\vfill
+{\bfseries DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING\\
+UNIVERSITY OF LIBERAL ARTS BANGLADESH}
+
+\vspace{0.6cm}
+{\bfseries [Term, Year]}
+
+\vspace*{0.3cm}
+\end{center}
+\end{titlepage}
+
+% ======================================================
+% APPROVAL PAGE
+% ======================================================
+\newpage
+\thispagestyle{empty}
+\noindent
+\begin{minipage}{0.2\textwidth}
+\fbox{\parbox[c][1.6cm][c]{2cm}{\centering \itshape [Image here: ULAB logo]}}
+\end{minipage}
+\begin{minipage}{0.75\textwidth}
+Department of Computer Science and Engineering\\
+University of Liberal Arts Bangladesh\\
+688 Beribadh Road, Mohammadpur\\
+Dhaka - 1207
+\end{minipage}
+
+\vspace{0.3cm}
+\noindent\rule{\textwidth}{0.5pt}
+
+\vspace{1cm}
+\begin{center}
+{\Large \bfseries APPROVAL OF THE COMMITTEE}
+\end{center}
+
+\vspace{0.5cm}
+\noindent This is to certify that the CSE 4098A capstone project report entitled
+\textbf{Cost-Effective, High-Speed, Fixed-Wing MAV for Computer Vision-Driven 3D
+Reconstruction and SLAM}, submitted by \textbf{Shahriar Tanveer} (233014009),
+\textbf{Md. As-Adur Rahman Sajid} (233014037), \textbf{Priyangbada Pikee Ranjini}
+(233014097), \textbf{Zeesad E Arham} (233014127), and \textbf{Abu Bakor Siddiq}
+(233014151) are undergraduate students of the \textbf{Department of Computer
+Science and Engineering}, has been examined. We hereby accord our approval of it
+as the presented work is satisfactory.
+
+\vspace{1cm}
+\noindent \textbf{Place:} Dhaka\\
+\textbf{Date:} [Defense Date]
+
+\vspace{2.5cm}
+\noindent\rule{7cm}{0.4pt}\\
+\textbf{Muhammad Golam Kibria, PhD}\\
+Professor \& Head, Department of CSE
+
+\vspace{2cm}
+\noindent\rule{7cm}{0.4pt}\\
+\textbf{[First Examiner's Name]}\\{}
+[First Examiner's Position]
+
+\vspace{2cm}
+\noindent\rule{7cm}{0.4pt}\\
+\textbf{[Second Examiner's Name]}\\{}
+[Second Examiner's Position]
+
+% ======================================================
+% FRONT MATTER
+% ======================================================
+\pagenumbering{roman}
+\setcounter{page}{3}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+This report proposes a cost-effective, high-speed, fixed-wing micro air vehicle
+(MAV) for the rapid 3D mapping of disaster zones. Floods, earthquakes, and
+riverbank erosion reshape terrain within hours, leaving rescue teams without
+reliable maps and without the budget for LiDAR-equipped survey drones that cost
+\$20{,}000 to \$100{,}000. The proposed design pairs a rigid balsa-and-carbon
+airframe with a single-cell Li-ion power system and a monocular camera. A visual
+SLAM pipeline tracks the drone's position during flight, and a feed-forward
+computer vision model reconstructs a 3D mesh of the surveyed area after landing.
+Simulations of the current prototype indicate a 90 km/h top speed and a
+45 km/h cruising speed with roughly 100 minutes of endurance. The project is
+expected to produce a backpackable, single-operator system that gives disaster
+responders an updated 3D map of an affected area within minutes of the drone
+landing, at a fraction of the cost of existing LiDAR platforms.
+
+\vspace{0.5cm}
+\noindent \textbf{Keywords:} Simultaneous Localization and Mapping (SLAM),
+3D Reconstruction, Fixed-Wing MAV, Disaster Response, Computer Vision
+
+\newpage
+\pagenumbering{arabic}
+
+% ======================================================
+% CHAPTER 1: INTRODUCTION
+% ======================================================
+\chapter{Introduction}
+
+This report proposes a cost-effective, high-speed, fixed-wing micro air vehicle
+(MAV) built to survey disaster zones and reconstruct them in 3D using computer
+vision and simultaneous localization and mapping (SLAM). The sections below
+describe the problem the project responds to, its aims and objectives, a review
+of the relevant literature, and the plan for building and testing the prototype.
+
+\section{Problem statement}
+
+Natural disasters such as floods, river and coastline erosion, and earthquakes
+reshape terrain within hours, which makes maps drawn before the disaster
+unreliable. This leaves responders with dangerous blind spots: they cannot tell
+which roads are blocked, which buildings have collapsed, or where survivors are
+trapped. Traditional aerial mapping equipment, including LiDAR-based survey
+drones, is too expensive, heavy, and bulky to deploy quickly when every second
+counts. Sending rescue teams into unstable, freshly damaged areas to gather this
+information by hand is slow and puts lives at risk.
+
+\placeholderfig{6cm}{Aerial views of flood damage and earthquake rubble
+illustrating how quickly disaster terrain changes}{fig:problem-images}{[Image
+here: two aerial photographs, one of a flooded neighborhood and one of
+earthquake or building-collapse rubble, showing how disasters reshape terrain]}
+
+\section{Aims, objectives \& Motivation}
+
+\subsection{Aims}
+
+We will build an affordable, fast-flying, fixed-wing drone that can
+autonomously map disaster zones using computer vision and SLAM, creating quick
+3D models to help rescue teams plan their missions safely and without delay.
+
+\subsection{Objectives}
+
+\begin{itemize}[leftmargin=1.2cm]
+\item \textbf{Drone Development:} Design and assemble a lightweight, low-cost,
+and high-speed fixed-wing drone capable of flying long distances on its own.
+\item \textbf{Sensor Integration:} Equip the drone with camera and GPS hardware
+to capture clear video footage and location data during flight.
+\item \textbf{Autonomous Tracking:} Implement SLAM (Simultaneous Localization
+and Mapping) software so the drone can track its own position in real time
+without human pilot control.
+\item \textbf{3D Reconstruction:} Build a software program that automatically
+turns the recorded video and GPS data into a detailed 3D map of the environment
+once the drone lands.
+\item \textbf{System Testing:} Test the drone in simulated disaster zones to
+measure how quickly and accurately it maps changed landscapes.
+\end{itemize}
+
+\subsection{Motivation}
+
+Commercial LiDAR survey drones cost between \$20{,}000 and \$100{,}000, well
+beyond what most disaster response teams in resource-limited regions such as
+Bangladesh can afford. A fixed-wing airframe covers ground three to five times
+more efficiently than a quadcopter at cruising speed, fits in a backpack, and
+can be launched by a single operator. Pairing this airframe with a camera-only
+SLAM pipeline instead of LiDAR keeps the total cost and weight low while still
+producing an accurate 3D reconstruction of the surveyed area. This project is
+motivated by the gap between what disaster response teams need, fast and
+affordable terrain intelligence, and what is currently available to them.
+
+% ======================================================
+% CHAPTER 2: LITERATURE REVIEW AND ANALYSIS
+% ======================================================
+\chapter{Literature Review and Analysis}
+
+The literature reviewed for this project falls into three groups: work on
+small fixed-wing airframe and power-system design, work on visual SLAM and 3D
+reconstruction, and work on UAV-based disaster response. Each table below lists
+the paper, what it studied, the methods it used, its main result, where it
+falls short for our use case, and how this project builds on it.
+
+\section{Airframe and Power System}
+
+\subsection{Advantages of a fixed wing, smaller size, and higher speed}
+
+Compared with a quadcopter, a small fixed-wing airframe offers several
+advantages for this project:
+
+\begin{itemize}[leftmargin=1.2cm]
+\item 3--5x higher efficiency at high cruise speed \cite{miao2025}
+\item A backpackable footprint that a single operator can carry and launch
+\item Wind shedding \cite{shyy2005}
+\item Low rotational inertia
+\item A silent, low radar profile that is hard to spot
+\item Kinetic evasion
+\item High impact safety
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Differences between quadcopter and fixed-wing platforms}
+\label{tab:quad-vs-fixed}
+\begin{tabular}{|p{5.5cm}|p{5.5cm}|}
+\hline
+\rowcolor{tablehead}
+\textcolor{white}{\textbf{Quadcopter}} & \textcolor{white}{\textbf{Fixed Wing}} \\
+\hline
+Low efficiency, speed, and endurance \cite{miao2025} &
+High efficiency, speed, and endurance \cite{miao2025} \\
+\hline
+High maneuverability and hovering &
+Naturally flies straight, which is good for 3D mapping \\
+\hline
+Vertical take-off and landing (VTOL) &
+Low maneuverability in tight spaces; tricky to take off and land \\
+\hline
+\end{tabular}
+\end{table}
+
+\placeholderfig{6cm}{Design inspirations: flying-wing aircraft, the Stormchaser
+SC60 (592 km/h), a twin-boom propeller aircraft, and an early flying-wing
+glider}{fig:design-inspirations}{[Image here: four reference photographs used
+as design inspiration, a flying-wing military aircraft, the Stormchaser SC60
+racing glider, a twin-engine propeller aircraft, and an early low-wing racing
+plane]}
+
+High camber airfoils were also considered for higher efficiency. Reflexed
+camber wings work better at small scale, are easy to manufacture, and variable
+geometry can later be implemented with model predictive control (MPC).
+
+\placeholderfig{6.5cm}{Reflexed camber airfoil cross-sections and control
+surface deflection for take-off, cruise, maximum manoeuvre, approach, and
+landing}{fig:airfoil}{[Image here: airfoil cross-section diagrams comparing
+airfoils with thickness (E387, S1223, MH32) against thin-plate airfoils at 2\%,
+5\%, and 10\% camber, alongside a diagram of control-surface deflection angles
+for take-off, cruise, and landing]}
+
+\subsection{Advantages of Li-ion versus Li-Po cells}
+
+\begin{itemize}[leftmargin=1.2cm]
+\item \textbf{Higher energy density:} stores up to 2x more energy by weight
+than standard LiPo cells \cite{vignesh2023,miao2025}
+\item \textbf{Longer flight endurance:} extends total flight time significantly
+due to the larger capacity \cite{vignesh2023,miao2025}
+\item \textbf{Lower capacity degradation:} suffers much less capacity loss over
+hundreds of charge-discharge cycles \cite{park2023,vignesh2023}
+\item \textbf{Safer structural housing:} uses rigid cylindrical steel casings
+that resist punctures and physical impacts \cite{park2023}
+\item \textbf{Zero pack swelling:} eliminates the dangerous gassing and
+physical puffing common in old LiPo pouches \cite{park2023}
+\item \textbf{Lower self-discharge rate:} retains charge for months when
+sitting idle in storage \cite{park2023,vignesh2023}
+\item \textbf{Optimized dynamic cruise:} provides a lighter, more efficient
+power source during low-amp steady flight
+\end{itemize}
+
+\placeholderfig{5cm}{An 18650 Li-ion cell (Molicel P30B)}{fig:battery}{[Image
+here: photograph of a cylindrical Molicel P30B 18650 Li-ion cell]}
+
+\begin{landscape}
+\footnotesize
+\begin{longtable}{|p{2.3cm}|p{2.4cm}|p{2.8cm}|p{3.0cm}|p{2.8cm}|p{3.5cm}|}
+\caption{Literature Review: Drone Design} \label{tab:lit-drone-design} \\
+\hline
+\rowcolor{tablehead}
+\textcolor{white}{\textbf{Paper}} &
+\textcolor{white}{\textbf{Research Target}} &
+\textcolor{white}{\textbf{Techniques Used}} &
+\textcolor{white}{\textbf{Result}} &
+\textcolor{white}{\textbf{Limitations}} &
+\textcolor{white}{\textbf{Our Proposal}} \\
+\hline
+\endfirsthead
+
+\multicolumn{6}{c}{{\bfseries Table \thetable\ continued from previous page}} \\
+\hline
+\rowcolor{tablehead}
+\textcolor{white}{\textbf{Paper}} &
+\textcolor{white}{\textbf{Research Target}} &
+\textcolor{white}{\textbf{Techniques Used}} &
+\textcolor{white}{\textbf{Result}} &
+\textcolor{white}{\textbf{Limitations}} &
+\textcolor{white}{\textbf{Our Proposal}} \\
+\hline
+\endhead
+
+\hline
+\multicolumn{6}{r}{{\itshape Continued on next page}} \\
+\endfoot
+
+\hline
+\endlastfoot
+
+Winslow et al. (2018) \cite{winslow2018} &
+Analyze airfoil sensitivities (camber, thickness) at micro scales
+($\mathrm{Re} = 10^{4}$--$10^{5}$). &
+2D RANS solver. SA turbulence model. Transition tracking. &
+Thin cambered plates beat thick profiles below $\mathrm{Re} = 10^{5}$. Thin
+profiles optimize lift by tripping early reattachment. &
+Fails near deep stall. Excludes 3D wing-flex dynamics. &
+Justifies a thin wing profile. A 1--2 mm balsa/carbon skin provides the
+stiffness needed to fly this thin shape at 100 km/h. \\
+\hline
+
+Shyy et al. (2005) \cite{shyy2005} &
+Quantify wing deformation and lift-to-drag losses under dynamic pressure. &
+Wind tunnel tracking. Non-linear modeling. Membrane skin analysis. &
+Flexible film wings suffer severe torsional aeroelastic flutter at high
+speeds. Flutter spikes drag. &
+Excludes rigid wood/carbon skins. No autonomous flight data. &
+Replace film with a rigid 1--2 mm balsa shell with carbon reinforcement to
+kill flutter, ensuring a stable camera feed for SLAM tracking at
+80--100 km/h. \\
+\hline
+
+Mueller \& DeLaurier (2003) \cite{mueller2003} &
+Investigate material stiffness and wing loading thresholds for MAVs exceeding
+90 km/h. &
+Coupled CFD/FEA. Structural stress tests. Micro-airframe prototyping. &
+High-velocity micro-flight requires immense stiffness to resist severe
+bending loads. &
+Structural mass penalties often push vehicles out of micro-weight limits. &
+Swapping to the FlyingRC F4Wing Mini saves 16.2 g. These grams are
+re-invested into carbon tow over balsa to handle bending loads under a
+150 g total weight. \\
+\hline
+
+Park et al. (2023) \cite{park2023} &
+Optimize cylindrical battery cells for high-power, low-sag discharge via
+internal geometry. &
+Electrochemical modeling. Resistance tracking. Tabless design tests. &
+Tabless/multi-tab cell geometry slashes internal electrical resistance and
+heat. &
+Standard high-capacity cells still sag heavily on low-voltage buses. &
+Uses a single Molicel P30B (1S, 3000 mAh). A 7 A cruise against a 30 A cell
+rating is a low 2.3C discharge, bypassing sag to deliver 20--30 min
+endurance. \\
+\hline
+
+Vignesh \& Raj (2023) \cite{vignesh2023} &
+Contrast pouch LiPo vs. cylindrical Li-Ion pack limits on lightweight
+airborne platforms. &
+Comparative discharge runs. Energy density tracking. Thermal stress tests. &
+High-performance Li-Ion cell options handle steady drone profiles while
+doubling overall energy capacity. &
+Suffers lower initial peak burst current capacity than multi-cell LiPo
+packs. &
+Overcomes low 1S voltage by pairing a high-KV, low-resistance motor with a
+2-blade prop to exploit dynamic in-flight unloading. \\
+\hline
+
+Miao et al. (2025) \cite{miao2025} &
+Validate sub-150 g fixed-wing MAVs for vision-based autonomous navigation
+policies. &
+Open-source hardware tests. Vision software matching. Field flight trials. &
+Fixed-wing platforms offer large energy-efficiency advantages over
+quadcopters for camera datasets. &
+Limited to standard, stock parts that restrict custom low-voltage
+optimization. &
+Validates the sub-150 g vision-flight premise. We expand on this by
+engineering a custom 1S hardware loop to maximize flight speed and range
+limits. \\
+\hline
+
+\end{longtable}
+\end{landscape}
+
+\section{SLAM and 3D Reconstruction}
+
+\subsection{Optical 3D reconstruction}
+
+\begin{itemize}[leftmargin=1.2cm]
+\item \textbf{Passive sensing:} uses ambient light and multi-angle 2D images.
+Software calculates depth using pixel matching, parallax, and related cues.
+\item \textbf{Stereo vision:} uses two cameras, or two drones, at known
+distances.
+\item \textbf{Structure from Motion (SfM):} tracks features across a sequence
+of images.
+\end{itemize}
+
+The basic reconstruction pipeline takes first-person-view (FPV) stream data
+(image, location, orientation, and timestamp), uses multiple image frames with
+location data to compute an accurate depth map, and then uses the depth maps
+to build a 3D reconstructed mesh of the landscape.
+
+\placeholderfig{5.5cm}{3D reconstruction basic methodology: from FPV stream
+data, to depth map, to reconstructed 3D scene}{fig:recon-pipeline}{[Image
+here: a three-stage flow diagram showing raw flight video frames converted to
+a colour depth map, then converted to a textured 3D mesh of a flooded
+riverside village]}
+
+\subsection{Comparison to LiDAR systems}
+
+A camera-only system is smaller, lighter, and cheaper than a LiDAR-based
+survey drone, has no moving parts, captures rich visual context such as color
+and text, supports direct object classification, and is harder to detect.
+Commercial LiDAR survey drones such as the Wingtra platform cost roughly
+\$20{,}000 to \$100{,}000.
+
+\placeholderfig{6cm}{A commercial LiDAR survey drone (Wingtra) used for cost
+and size comparison}{fig:wingtra}{[Image here: photograph of an operator
+holding a Wingtra fixed-wing LiDAR survey drone]}
+
+Simultaneous localization and mapping (SLAM) is included in the pipeline for
+GNSS-denied environments, such as electronic jamming zones or remote areas
+with no reliable satellite signal.
+
+\placeholderfig{6.5cm}{Point-cloud and 3D mesh reconstructions of buildings
+generated from SLAM, alongside the camera trajectory used to produce
+them}{fig:slam-pointcloud}{[Image here: four SLAM outputs, colored building
+point clouds, a dense mesh of a street block, and a camera trajectory ring
+around a small building]}
+
+\begin{landscape}
+\footnotesize
+\begin{longtable}{|p{2.4cm}|p{2.5cm}|p{2.8cm}|p{2.9cm}|p{2.8cm}|p{3.4cm}|}
+\caption{Literature Review: SLAM and 3D Map} \label{tab:lit-slam} \\
+\hline
+\rowcolor{tablehead}
+\textcolor{white}{\textbf{Paper}} &
+\textcolor{white}{\textbf{Research Target}} &
+\textcolor{white}{\textbf{Techniques Used}} &
+\textcolor{white}{\textbf{Result}} &
+\textcolor{white}{\textbf{Limitations}} &
+\textcolor{white}{\textbf{Our Proposal}} \\
+\hline
+\endfirsthead
+
+\multicolumn{6}{c}{{\bfseries Table \thetable\ continued from previous page}} \\
+\hline
+\rowcolor{tablehead}
+\textcolor{white}{\textbf{Paper}} &
+\textcolor{white}{\textbf{Research Target}} &
+\textcolor{white}{\textbf{Techniques Used}} &
+\textcolor{white}{\textbf{Result}} &
+\textcolor{white}{\textbf{Limitations}} &
+\textcolor{white}{\textbf{Our Proposal}} \\
+\hline
+\endhead
+
+\hline
+\multicolumn{6}{r}{{\itshape Continued on next page}} \\
+\endfoot
+
+\hline
+\endlastfoot
+
+ScaRF-SLAM \cite{zhang2026} &
+Separate tracking from mapping for reliability instead of trusting the
+geometric foundation model (GFM) for both. &
+Classical SLAM tracks; GFM maps; scale-optimized submaps. &
++10--20\% accuracy; roughly 2 cm per 10 m indoors, 10 cm per 30 m outdoors. &
+Running two systems together costs more compute. &
+Use a classical tracker for flight control and the GFM only for the map, so
+GFM errors cannot crash navigation. \\
+\hline
+
+MapAnything \cite{keetha2025} &
+One model, any input (image plus optional pose or depth). &
+Single transformer with factored depth, pose, and scale output. &
+Matches or beats specialist models on 12+ tasks. &
+Large, heavy model; untested on sparse, noisy pose data. &
+Feed our image, pose, and orientation stream directly into the model and
+skip pose estimation entirely. \\
+\hline
+
+MASt3R-Fusion \cite{zhou2025} &
+Fuse a feed-forward visual model with IMU and GNSS data. &
+Factor graph fusing MASt3R with IMU and GNSS. &
+Less drift; works with as little as one satellite. &
+Tested on ground vehicles, not drones. &
+Template for fusing our gyroscope data with the camera feed to cut drift
+during fast, vibrating flight. \\
+\hline
+
+Speed3R \cite{ren2026} &
+Fix the slow attention cost on long image sequences. &
+Dual-branch sparse attention, coarse to fine. &
+12.4x faster on 1000-image sequences. &
+Small accuracy trade-off; needs tuning. &
+Run on the full flight sequence to cut reconstruction time from hours to
+minutes. \\
+\hline
+
+Rezwan \& Choi (2022) \cite{rezwan2022} &
+Classify AI methods for UAV navigation. &
+Splits methods into search-based approaches that recalculate a path every
+time (such as PSO, GA) and learning-based approaches that learn a strategy
+once and reuse it (such as RL, deep learning). &
+Gives an organized map of the field, comparing methods on complexity and
+speed. &
+Does not build or test anything new. Assumes the drone already knows its
+position and never asks how that position is found. &
+We use this to show where our work fits: our project addresses the part
+this paper skips, finding the drone's position with a camera before any
+planning starts. \\
+\hline
+
+Kumar et al. (2026) \cite{kumar2026} &
+Test five camera-based SLAM systems side by side under poor conditions
+(dark, dusty, blurry) and on cheap onboard computers. &
+Ran ORB-SLAM3, DPVO, DROID-SLAM, DUSt3R, and MASt3R on the same tests, then
+checked speed and power on small computers such as the Jetson Nano and
+Orin. &
+Older ORB-SLAM3 fails badly in fog or low light (0\% success in some
+tests). Newer deep-learning systems perform far better. DPVO is light
+enough for a small board. MASt3R is the most accurate but too heavy. &
+No fixed-wing drone was tested. All test footage was handheld, indoor, or
+from slow-moving drones, nothing like fast, banking flight. &
+We pick DPVO as our starting point since it fits on small hardware, then
+test it under real fixed-wing flight, which this paper never tried. \\
+\hline
+
+Teed \& Deng (2021) \cite{teed2021} &
+Build one deep-learning SLAM system that works with monocular, stereo, or
+RGB-D cameras without retraining. &
+A neural network predicts how points move between frames, then an
+optimization layer updates camera position and depth together, repeated
+over several rounds. &
+Far fewer failures than older systems (tracked 30 of 32 test scenes versus
+19 of 32 for the next best). Strong accuracy across several test sets. &
+Never tested on a real flying drone, only on datasets. Needs up to 24 GB of
+GPU memory for long runs, more than a small drone computer has. &
+We use this as our accuracy benchmark, a best-case number to compare our
+lighter, drone-ready version against. \\
+\hline
+
+Ren et al. (2025) \cite{ren2025} &
+Get a small aerial vehicle flying fast (20+ m/s) through cluttered spaces
+such as a forest without crashing. &
+Solid-state LiDAR paired with a trajectory planner that adjusts the flight
+path in real time. &
+Shows that high-speed, obstacle-dodging flight is possible and safe. &
+Most power goes to the motors, and the LiDAR itself adds real weight and
+cost. Built for short bursts of speed, not long-endurance coverage. &
+We use this as a reference point for what LiDAR can do, so we can see how
+close a lighter, cheaper camera-only setup can get. \\
+\hline
+
+\end{longtable}
+\end{landscape}
+
+\section{Disaster Response}
+
+Camera-based SLAM and 3D reconstruction can support disaster response in
+several ways:
+
+\begin{itemize}[leftmargin=1.2cm]
+\item \textbf{On-the-fly hazard mapping:} real-time SLAM constructs spatial
+maps of terrain shifts for safe rescue routing.
+\item \textbf{Rapid post-disaster 3D models:} generates accurate 3D
+reconstruction meshes of affected zones for structural triage.
+\item \textbf{Visual search and rescue (SAR):} computer vision models track
+human silhouettes and clothing contrast in unmapped spaces.
+\item \textbf{Change detection analytics:} automatically compares
+post-disaster video feeds against historical baseline maps to isolate
+damage.
+\end{itemize}
+
+\begin{landscape}
+\footnotesize
+\begin{longtable}{|p{3.0cm}|p{2.8cm}|p{3.0cm}|p{3.0cm}|p{2.6cm}|p{3.4cm}|}
+\caption{Literature Review: Disaster Response} \label{tab:lit-disaster} \\
+\hline
+\rowcolor{tablehead}
+\textcolor{white}{\textbf{Paper}} &
+\textcolor{white}{\textbf{Research Target}} &
+\textcolor{white}{\textbf{Techniques Used}} &
+\textcolor{white}{\textbf{Result}} &
+\textcolor{white}{\textbf{Limitations}} &
+\textcolor{white}{\textbf{Our Proposal}} \\
+\hline
+\endfirsthead
+
+\multicolumn{6}{c}{{\bfseries Table \thetable\ continued from previous page}} \\
+\hline
+\rowcolor{tablehead}
+\textcolor{white}{\textbf{Paper}} &
+\textcolor{white}{\textbf{Research Target}} &
+\textcolor{white}{\textbf{Techniques Used}} &
+\textcolor{white}{\textbf{Result}} &
+\textcolor{white}{\textbf{Limitations}} &
+\textcolor{white}{\textbf{Our Proposal}} \\
+\hline
+\endhead
+
+\hline
+\multicolumn{6}{r}{{\itshape Continued on next page}} \\
+\endfoot
+
+\hline
+\endlastfoot
+
+Dong et al. (2021) \cite{dong2021} &
+Real-time survivor detection for post-disaster SAR. &
+UAV, thermal camera, YOLOv4-Tiny, GPS, AI. &
+Fast, accurate survivor detection in real time. &
+No 3D mapping, damage assessment, or route planning. &
+Integrate visual SLAM and 3D mapping with survivor detection for better
+rescue decisions. \\
+\hline
+
+Asad et al. (2023) \cite{asad2023} &
+Automatic disaster damage assessment from UAV images. &
+UAV images, semantic segmentation, SegFormer, deep learning. &
+Accurate damage detection and area segmentation. &
+No victim detection, SLAM, or emergency navigation. &
+Combine damage assessment with visual SLAM for real-time disaster mapping. \\
+\hline
+
+Hanifa et al. (2022) \cite{hanifa2022} &
+Earthquake damage mapping using UAV imagery, case study of the 2021 Mw 6.2
+Mamuju-Majene, Indonesia earthquake during the COVID-19 pandemic. &
+UAV, photogrammetry, GIS, geospatial mapping. &
+Produced accurate post-disaster damage maps. &
+Manual analysis, no AI or real-time processing. &
+Use AI and visual SLAM for automated, real-time damage mapping. \\
+\hline
+
+Martinez-Alpiste et al. (2021) \cite{martinez2021} &
+Low-cost UAV-based search and rescue system. &
+UAV, RGB camera, Tiny-YOLOv3, smartphone AI, GPS. &
+High-accuracy real-time human detection. &
+No SLAM, mapping, or damage assessment. &
+Integrate visual SLAM and 3D reconstruction with victim detection. \\
+\hline
+
+Chen et al. (2025) \cite{chen2025} &
+Review how drones with cameras or LiDAR are used to map landslide areas for
+disaster monitoring. &
+Summarizes photogrammetry (SfM plus multi-view stereo), LiDAR scanning, and
+approaches combining both, drawn from many past studies. &
+Fixed-wing drones cover more ground and fly longer; multirotors are better
+up close. Cameras are cheap but fail in fog and rain. LiDAR stays accurate
+but costs more. Combining both boosts accuracy 20--40\%. &
+It is a review only, with no new experiments of its own, and the numbers
+come from different studies done under different conditions, so they do
+not compare perfectly. &
+We use their trade-off numbers to justify a fixed-wing, camera-only
+platform for our project on cost and weight grounds. \\
+\hline
+
+\end{longtable}
+\end{landscape}
+
+% ======================================================
+% CHAPTER 3: PLANS AND DELIVERABLES
+% ======================================================
+\chapter{Plans and Deliverables}
+
+\section{Timeline}
+
+The project is organized across three capstone phases:
+
+\begin{description}[leftmargin=2.2cm,style=nextline]
+\item[Capstone A] Project planning, literature review and research, and a
+rudimentary plane prototype.
+\item[Capstone B] Building the FPV drone, adding SLAM capability, gathering
+regional flight data, and fine-tuning the geometric foundation model (GFM)
+for 3D reconstruction using local-area footage.
+\item[Capstone C] Deploying the drone in real-world scenarios, reconstructing
+3D models of large areas, and publishing a research paper.
+\end{description}
+
+Meetings with the supervisor will be scheduled throughout each phase to
+review progress and adjust the plan as needed.
+
+\placeholderfig{6.5cm}{Project Gantt chart across Capstone A, B, and C,
+including supervisor meeting checkpoints}{fig:gantt}{[Image here: a Gantt
+chart with rows for project planning, literature review, prototype build,
+SLAM integration, flight testing, 3D reconstruction tuning, real-world
+deployment, and paper writing, plotted against a three-semester
+timeline]}
+
+\section{Expected Final Product Description}
+
+The final product is a fast, fixed-wing MAV: a low-cost, efficient drone
+built to cover long distances quickly and safely. It flies on its own,
+tracking its position with SLAM while recording video and GPS data, and it
+automatically reconstructs a 3D model of the disaster zone as it flies over.
+The goal is to give emergency responders a clear, updated map so they can
+plan safe and rapid rescue missions.
+
+\placeholderfig{6cm}{Solution concept: a fixed-wing MAV carrying a camera and
+GPS payload, alongside its live SLAM tracking feed}{fig:solution}{[Image
+here: a render of an orange fixed-wing MAV in flight next to a monitor
+showing a live SLAM point-cloud feed]}
+
+\subsection{Materials and components}
+
+\begin{itemize}[leftmargin=1.2cm]
+\item Low voltage servos
+\item Brushless DC motor
+\item GPS module
+\item Flight controller
+\item RC transmitter/receiver (TX/RX)
+\item Video transmitter/receiver (TX/RX)
+\item Camera
+\item Li-ion battery
+\end{itemize}
+
+\placeholderfig{6.5cm}{Onboard hardware: brushless motor and propeller,
+flight controller board, GPS receiver module, and FPV camera}{fig:components}{[Image
+here: close-up photographs of a small brushless motor with propeller, a
+flight controller PCB, a tiny GPS receiver module, and an FPV camera
+module]}
+
+\subsection{Simulated performance of the current prototype}
+
+\begin{table}[htbp]
+\centering
+\caption{Simulated specifications of the current prototype}
+\label{tab:prototype-specs}
+\begin{tabular}{|l|l|}
+\hline
+\rowcolor{tablehead}
+\textcolor{white}{\textbf{Specification}} & \textcolor{white}{\textbf{Value}} \\
+\hline
+Top speed & 90 km/h \\
+\hline
+Endurance at top speed & 20 min \\
+\hline
+Weight & 175 g \\
+\hline
+Propeller size & 3 in $\times$ 2 in \\
+\hline
+Cruising speed & 45 km/h \\
+\hline
+Endurance at cruising speed & 1 hr 40 min \\
+\hline
+\end{tabular}
+\end{table}
+
+\placeholderfig{6cm}{Simulated in-flight performance across the flight
+envelope: airspeed, drag, lift, current draw, and motor RPM}{fig:sim-graph}{[Graph
+here: a line graph plotting motor current, input power, and thrust against
+airspeed from 0 to 24 m/s, based on the in-flight performance
+simulation]}
+
+\subsection{Beneficiary sector and dissemination}
+
+The intended beneficiaries are disaster response and humanitarian
+organizations, particularly in resource-limited regions such as Bangladesh,
+where commercial LiDAR survey drones are too expensive to deploy at scale.
+The project is expected to produce a working prototype, the accompanying
+SLAM and 3D reconstruction software, and a research paper documenting the
+design and results for submission to a relevant conference or journal.
+
+% ======================================================
+% CHAPTER 4: CONCLUSION
+% ======================================================
+\chapter{Conclusion}
+
+This project sets out to build a cost-effective, high-speed, fixed-wing MAV
+that can autonomously map disaster zones using computer vision and SLAM,
+without relying on expensive LiDAR hardware. The literature reviewed supports
+the core design choices: a thin, rigid, reflexed-camber wing for efficient
+high-speed flight, a single-cell Li-ion power system for endurance without
+excess weight, and a lightweight visual SLAM pipeline built on existing
+feed-forward reconstruction models rather than a heavier LiDAR-based
+alternative. Early simulations suggest the prototype can reach a 90 km/h top
+speed and sustain a 45 km/h cruise for roughly 100 minutes, which is
+sufficient to cover a meaningful survey area on a single flight. By the end
+of the three capstone phases, the project aims to deliver a backpackable,
+single-operator drone, a tested SLAM and 3D reconstruction pipeline validated
+on regional footage, and a published account of the work, giving disaster
+response teams an affordable way to get an updated 3D map of an affected area
+soon after it happens.
+
+% ======================================================
+% REFERENCES
+% ======================================================
+\begin{thebibliography}{99}
+
+\bibitem{winslow2018} J. Winslow, H. Otsuka, B. Govindarajan, and I. Chopra,
+``Basic Understanding of Airfoil Characteristics at Low Reynolds Numbers
+($10^{4}$--$10^{5}$),'' \textit{Journal of Aircraft}, vol. 55, no. 3,
+pp. 1011--1022, May 2018. Available: \url{https://doi.org}
+
+\bibitem{shyy2005} W. Shyy, M. Ifju, and P. Viieru, ``Aeroelastic Response of
+Micro Air Vehicle Wings,'' \textit{Journal of Aircraft}, vol. 42, no. 3,
+pp. 622--630, 2005. Available: \url{https://doi.org}
+
+\bibitem{mueller2003} T. J. Mueller and J. E. DeLaurier, ``Aerodynamics of
+Small Vehicles,'' \textit{Annual Review of Fluid Mechanics}, vol. 35, no. 1,
+pp. 89--111, 2003. Available: \url{https://doi.org}
+
+\bibitem{park2023} H. G. Park, Y. S. Kim, and M. Chang, ``Investigation of
+Li-ion cylindrical cell design parameters for high power application using
+electrochemical modeling,'' \textit{IEEE Transactions on Transportation
+Electrification}, vol. 9, no. 4, pp. 4812--4821, Dec. 2023. Available:
+\url{https://doi.org}
+
+\bibitem{vignesh2023} S. Vignesh and A. Raj, ``A Review of Major Battery
+Technologies for First Person View Drone,'' \textit{Grenze International
+Journal of Engineering and Technology (GIJET)}, vol. 9, no. 2, pp. 844--849,
+2023. Available: \url{https://thegrenze.com}
+
+\bibitem{miao2025} Y. Miao, W. Shen, H. Cui, and S. Mitra, ``FalconWing: An
+Open-Source Platform for Ultra-Light Fixed-Wing Aircraft Research,''
+arXiv preprint arXiv:2505.01383v1, May 2025. Available: \url{https://arxiv.org}
+
+\bibitem{zhang2026} Y. Zhang, Y. Tao, F. Dellaert, and M. Fallon,
+``ScaRF-SLAM: Scale-Consistent Reconstruction with Feed-Forward Models and
+Classical Visual SLAM,'' arXiv preprint arXiv:2606.00307, Jun. 2026.
+Available: \url{https://arxiv.org/pdf/2606.00307}
+
+\bibitem{keetha2025} N. Keetha, N. M\"{u}ller, J. Sch\"{o}nberger, L. Porzi,
+Y. Zhang, T. Fischer, A. Knapitsch, D. Zauss, E. Weber, N. Antunes,
+J. Luiten, M. Lopez-Antequera, S. Rota Bul\`{o}, C. Richardt, D. Ramanan,
+S. Scherer, and P. Kontschieder, ``MapAnything: Universal Feed-Forward
+Metric 3D Reconstruction,'' arXiv preprint arXiv:2509.13414, Sep. 2025.
+Available: \url{https://arxiv.org/abs/2509.13414}
+
+\bibitem{zhou2025} Y. Zhou, X. Li, S. Li, Z. Yan, C. Xia, and S. Feng,
+``MASt3R-Fusion: Integrating Feed-Forward Visual Model with IMU, GNSS for
+High-Functionality SLAM,'' arXiv preprint arXiv:2509.20757, Sep. 2025.
+Available: \url{https://arxiv.org/abs/2509.20757}
+
+\bibitem{ren2026} W. Ren, X. Tan, and K. Han, ``Speed3R: Sparse Feed-forward
+3D Reconstruction Models,'' arXiv preprint arXiv:2603.08055, Mar. 2026.
+Available: \url{https://arxiv.org/abs/2603.08055}
+
+\bibitem{rezwan2022} S. Rezwan and W. Choi, ``Artificial Intelligence
+Approaches for UAV Navigation: Recent Advances and Future Challenges,''
+\textit{IEEE Access}, vol. 10, pp. 26320--26339, 2022. Available:
+\url{https://doi.org/10.1109/ACCESS.2022.3157626}
+
+\bibitem{kumar2026} P. Kumar, A. Deepak, and S. Kumar, ``Robust Visual SLAM
+for UAV Navigation in GPS-Denied and Degraded Environments: A
+Multi-Paradigm Evaluation and Deployment Study,'' arXiv preprint
+arXiv:2605.03678, May 2026. Available: \url{https://arxiv.org/abs/2605.03678}
+
+\bibitem{teed2021} Z. Teed and J. Deng, ``DROID-SLAM: Deep Visual SLAM for
+Monocular, Stereo, and RGB-D Cameras,'' in \textit{Advances in Neural
+Information Processing Systems 34 (NeurIPS 2021)}, pp. 16558--16569,
+Dec. 2021. Available: \url{https://arxiv.org/abs/2108.10869}
+
+\bibitem{ren2025} Y. Ren, F. Zhu, G. Lu, Y. Cai, L. Yin, F. Kong, J. Lin,
+N. Chen, and F. Zhang, ``Safety-assured high-speed navigation for MAVs,''
+\textit{Science Robotics}, vol. 10, no. 98, art. eado6187, Jan. 2025.
+Available: \url{https://doi.org/10.1126/scirobotics.ado6187}
+
+\bibitem{dong2021} J. Dong, K. Ota, and M. Dong, ``UAV-Based Real-Time
+Survivor Detection System in Post-Disaster Search and Rescue Operations,''
+\textit{IEEE Journal on Miniaturization for Air and Space Systems}, vol. 2,
+no. 4, pp. 209--219, Dec. 2021. Available:
+\url{https://doi.org/10.1109/JMASS.2021.3083659}
+
+\bibitem{asad2023} M. H. Asad, M. M. Asim, M. N. M. Awan, and M. H. Yousaf,
+``Natural Disaster Damage Assessment using Semantic Segmentation of UAV
+Imagery,'' in \textit{2023 International Conference on Robotics and
+Automation in Industry (ICRAI)}, Karachi, Pakistan, Mar. 2023, pp. 1--7.
+Available: \url{https://doi.org/10.1109/ICRAI57502.2023.10089539}
+
+\bibitem{hanifa2022} N. R. Hanifa, E. Gunawan, S. Firmansyah, L. Faizal,
+D. A. Retnowati, G. C. Pradipta, I. Imran, and J. A. Lassa, ``Unmanned
+Aerial Vehicles for geospatial mapping of damage assessment: A study case
+of the 2021 Mw 6.2 Mamuju-Majene, Indonesia, earthquake during the
+coronavirus disease 2019 (COVID-19) pandemic,'' \textit{Remote Sensing
+Applications: Society and Environment}, vol. 28, art. 100830, 2022.
+Available: \url{https://doi.org/10.1016/j.rsase.2022.100830}
+
+\bibitem{martinez2021} I. Martinez-Alpiste, G. Golcarenarenji, Q. Wang, and
+J. M. Alcaraz Calero, ``Search and rescue operation using UAVs: A case
+study,'' \textit{Expert Systems with Applications}, vol. 178, art. 114937,
+Sep. 2021. Available: \url{https://doi.org/10.1016/j.eswa.2021.114937}
+
+\bibitem{chen2025} Y. Chen, X. Liu, B. Zhu, D. Zhu, X. Zuo, and Q. Li, ``UAV
+Image-Based 3D Reconstruction Technology in Landslide Disasters: A
+Review,'' \textit{Remote Sensing}, vol. 17, no. 17, art. 3117, Sep. 2025.
+Available: \url{https://doi.org/10.3390/rs17173117}
+
+\end{thebibliography}
+
+\end{document}

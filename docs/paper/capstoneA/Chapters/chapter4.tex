@@ -1,0 +1,91 @@
+\chapter{Expected Outcome}
+
+The final product is a fast, fixed-wing MAV: a low-cost, efficient drone built to cover long distances quickly and safely. It flies on its own, tracking its position with SLAM while recording video and GPS data, and it automatically reconstructs a 3D model of the disaster zone as it flies over. The goal is to give emergency responders a clear, updated map so they can plan safe and rapid rescue missions.
+
+% \placeholderfig{6cm}{Solution concept: a fixed-wing MAV carrying a camera and GPS payload, alongside its live SLAM tracking feed}{fig:solution}{[Image here: a render of an orange fixed-wing MAV in flight next to a monitor showing a live SLAM point-cloud feed]}
+
+\section{Timeline}
+
+The project is divided into three Capstone phases, with each phase focusing on specific research, development, and testing activities. The tasks are arranged by dependency, with regular supervisor meetings to monitor progress and make necessary changes.
+
+The project is organized across three capstone phases:
+
+\begin{description}[leftmargin=2.2cm,style=nextline]
+\item[Capstone A] Project planning, literature review and research, and a rudimentary plane prototype.
+\item[Capstone B] Building the FPV drone, adding SLAM capability, gathering regional flight data, and fine-tuning the geometric foundation model (GFM) for 3D reconstruction using local-area footage.
+\item[Capstone C] Deploying the drone in real-world scenarios, reconstructing 3D models of large areas, and publishing a research paper.
+\end{description}
+  
+
+Meetings with the supervisor were scheduled throughout each phase to review progress and adjust the plan as needed.
+
+% \placeholderfig{6.5cm}{Project Gantt chart across Capstone A, B, and C, including supervisor meeting checkpoints}{fig:gantt}{[Image here: a Gantt chart with rows for project planning, literature review, prototype build, SLAM integration, flight testing, 3D reconstruction tuning, real-world deployment, and paper writing, plotted against a three-semester timeline]}[H]
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figures/Gantt Chart.jpg}
+    \caption{Project Gantt chart across Capstone A, B, and C}
+\end{figure}
+
+
+\section{System Overview}
+
+The proposed system consists of three main subsystems:
+
+\begin{enumerate}
+\item \textbf{Airframe and Propulsion:} A rigid balsa-and-carbon fixed-wing airframe powered by a single-cell Li-ion battery (Molicel P30B 18650) driving a brushless DC motor with a 3$\times$2 inch propeller. The airframe is designed for high-speed flight (90 km/h top speed) with a reflexed camber wing for efficiency at small scale.
+\item \textbf{Avionics and Sensors:} Flight controller (e.g., Pixhawk or similar), GPS module, FPV camera for visual data capture, RC and video transmitter/receiver pairs for manual override and live video feed, and low-voltage servos for control surfaces.
+\item \textbf{Software Pipeline:} A visual SLAM system (based on DPVO or similar lightweight framework) for real-time pose estimation during flight, and a feed-forward 3D reconstruction model (e.g., MapAnything, MASt3R, or Speed3R) for 3D mesh generation from the recorded video and GPS/IMU data.
+\end{enumerate}
+
+% \placeholderfig{6.5cm}{Onboard hardware: brushless motor and propeller, flight controller board, GPS receiver module, and FPV camera}{fig:components}{[Image here: close-up photographs of a small brushless motor with propeller, a flight controller PCB, a tiny GPS receiver module, and an FPV camera module]}
+\newpage
+\section{Key Specifications}
+
+\begin{table}[htbp]
+\centering
+\caption{Simulated specifications of the current prototype}
+\label{tab:prototype-specs-final}
+\begin{tabular}{|l|l|}
+\hline
+\rowcolor{tablehead}
+\textcolor{white}{\textbf{Specification}} & \textcolor{white}{\textbf{Value}} \\
+\hline
+Top speed & 90 km/h \\
+\hline
+Endurance at top speed & 20 min \\
+\hline
+Weight & 175 g \\
+\hline
+Propeller size & 3 in $\times$ 2 in \\
+\hline
+Cruising speed & 45 km/h \\
+\hline
+Endurance at cruising speed & 1 hr 40 min \\
+\hline
+\end{tabular}
+\end{table}
+
+% \placeholderfig{6cm}{Simulated in-flight performance across the flight envelope: airspeed, drag, lift, current draw, and motor RPM}{fig:sim-graph}{[Graph here: a line graph plotting motor current, input power, and thrust against airspeed from 0 to 24 m/s, based on the in-flight performance simulation]}
+
+\section{Deliverables}
+
+By the end of the three capstone phases, the project will deliver:
+
+\begin{itemize}[leftmargin=1.2cm]
+\item A backpackable, single-operator fixed-wing MAV prototype capable of autonomous flight at up to 90 km/h with 100 minutes of endurance at cruise speed.
+\item A tested visual SLAM pipeline validated on regional flight data, capable of real-time pose estimation during high-speed fixed-wing flight.
+\item A 3D reconstruction software module that generates textured 3D meshes from post-flight video and sensor data, using feed-forward geometric foundation models.
+\item A research paper documenting the design, implementation, and experimental results for submission to a relevant conference or journal (e.g., ICRA, IROS, or a specialized UAV/computer vision venue).
+\end{itemize}
+
+\section{Beneficiary Sector and Dissemination}
+
+The intended beneficiaries are disaster response and humanitarian organizations, particularly in resource-limited regions such as Bangladesh, where commercial LiDAR survey drones costing \$20,000--\$100,000 are too expensive to deploy at scale. The camera-only approach reduces system cost by an order of magnitude while maintaining sufficient accuracy for disaster mapping.
+
+Results will be disseminated through:
+\begin{itemize}[leftmargin=1.2cm]
+\item A peer-reviewed conference or journal publication.
+\item Open-source release of the SLAM and reconstruction software pipeline.
+\item Demonstrations to local disaster management authorities and NGOs.
+\end{itemize}

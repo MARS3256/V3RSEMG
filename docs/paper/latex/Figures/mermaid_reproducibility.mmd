@@ -1,0 +1,24 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Arial, Helvetica, sans-serif', 'fontSize': '15px', 'primaryColor': '#EEF4FA', 'primaryBorderColor': '#4A77A8', 'primaryTextColor': '#1B365D', 'lineColor': '#334155', 'clusterBkg': '#F8FAFC', 'clusterBorder': '#CBD5E1', 'background': '#FFFFFF'}}}%%
+flowchart LR
+    subgraph IN["Inputs & Config"]
+        direction TB
+        S["Run Settings<br/>(Engine, s_max, Thresholds)"]
+        MAP["Fixed Leveled Map<br/>(Point Set P)"]
+    end
+    S --> GRID["Build Height Grid<br/>O(|P|) Linear Pass"]
+    MAP --> GRID
+    GRID --> ASTAR["Deterministic A*<br/>(Fixed Order, No RNG)"]
+    ASTAR --> RES{"Path Found?"}
+    RES -- Yes --> OUT1["Emit Route + Length<br/>+ Per-Step Heights"]
+    RES -- No --> OUT2["Emit NO_ROUTE<br/>(No Straight-Line Fallback)"]
+    S -.-> LOG[("Run Manifest & Log<br/>run_YYYYMMDD_HHMMSS")]
+    OUT1 --> LOG
+    OUT2 --> LOG
+    classDef navy fill:#1B365D,stroke:#1B365D,color:#ffffff,stroke-width:1.5px;
+    classDef teal fill:#2B8A7E,stroke:#2B8A7E,color:#ffffff,stroke-width:1.5px;
+    classDef gate fill:#EEF4FA,stroke:#4A77A8,color:#1B365D,stroke-width:1.5px;
+    classDef err fill:#FEE2E2,stroke:#DC2626,color:#991B1B,stroke-width:1.5px;
+    class S,MAP,LOG navy;
+    class GRID,ASTAR,OUT1 teal;
+    class RES gate;
+    class OUT2 err;
