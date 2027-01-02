@@ -474,3 +474,74 @@ missions." ISPRS Annals X-2-W2, 2025, pp. 95-2025.
 | 48 | Real-time VIO orthomosaic | 2026 | S1/S4/S6 | Results |
 | 49 | UAV-cloud-IR SAR | 2025 | S2/S7 | Results |
 | 50 | AI UAV clusters SAR | 2025 | S0/S7 | Results |
+
+---
+
+## Verification log (2 Jan 2027)
+
+Numbers below were read from the source (abstract page or arXiv HTML table) and are used in
+paper.md Tables II to VII. Anything still without a value is marked n/r (not reported).
+
+| Ref | Item | Verified value | Source |
+|---|---|---|---|
+| [15] Solv3R | streaming: time, memory | 95 ms/frame, 5.0 GB | arXiv HTML Table 3 |
+| [15] Solv3R | ATE: Sintel, TUM-dyn, ScanNet | 0.157, 0.015, 0.077 | Table 3 |
+| [15] Solv3R | Chamfer, NC: 7-Scenes; NRGBD | 0.018 / 0.591; 0.018 / 0.640 | Table 3 |
+| [15] Solv3R | 128 views memory vs VGGT | 1.38 GiB vs 13.98 GiB | Section on block-wise solving |
+| [15] Solv3R | relocalisation 7-Scenes | 3.58 cm / 0.95 deg, recall 72.8%, 51 ms, cache 2.86 MB/view | Table 2 |
+| [15] Solv3R | relocalisation Cambridge | 63.5 cm / 0.74 deg, recall 24.9% | Table 2 |
+| [15] Solv3R | params, compute | 117 M, 91.3 TFLOPs | Table 1 |
+| [18] Delta3R | memory, benchmark | about 40% lower module peak memory; +2.6 / +9.7 / +4.6 points on SpatialBench Dense (119 scenes, 16 datasets) | Abstract |
+| [17] Memor | scale | 6 B params, up to 2,048 views without bundle adjustment | Abstract |
+| [19] PLANING | quality, speed | Chamfer-L2 18.52% better than PGSR; +1.31 dB PSNR over ARTDECO; 2.1 min per ScanNetV2 scene; >5x faster than offline 2DGS | Abstract |
+| [20] MIRAGE | scope | 10 sequences, 71,536 frames, 59.6 min, 1.15 km; beats COLMAP on trajectory (exact ATE n/r) | Abstract + project page |
+| [21] M3 | ScanNet++ | 64.3% lower ATE RMSE than VGGT-SLAM 2.0; +2.11 dB PSNR over ARTDECO | Abstract |
+| [30] Human3R | speed, memory | 15 FPS, 8 GB VRAM; one day on one GPU, BEDLAM | Abstract |
+| [30] Human3R | EMDB-2 | WA-MPJPE 112.2 vs WHAM 135.6 | Results |
+| [9] On-the-Fly3R | scale | 5,000+ images, square-kilometre UAV scenes | Abstract |
+| [39] Splat-Nav | rates | re-plan >2 Hz, pose about 25 Hz, 126 hardware flights | Abstract |
+| [12] YOLO-World | LVIS minival | 26.2 AP @ 74.1 FPS (S); 31.0 @ 58.1 (M); 35.0 @ 52.0 (L); 36.6 (XL, 74 M) | Paper table |
+| [13] Flood SAR | segmentation | RF-DETR-Seg-Medium 67.2 mAP@50-95 (human 51.3), 35.7 M, 121.4 ms; YOLO11l-seg 52.1 (human 21.1), 27.6 M, 6.4 ms; YOLOv8l-seg 53.9 (human 25.3); 5,021-image corpus | Tables 2 and 4 |
+| [14] SAFE-Net | gain | +10.9% mAP@0.5:0.95 over YOLOv8n, 33.8% fewer params, 6,122 images | Abstract |
+
+## Our own measurements
+
+- output/results/measured_results.md: run times, counts, engine self-test (GPU vs CPU), hardware.
+- 
+uns/*/report.md, speed_test_results.txt, utils/run_summary.txt: raw sources.
+- Hardware: AMD Radeon RX 5700 XT (DirectML), AMD Ryzen 5 5600.
+- Missing on purpose: VRAM peak, ATE, Chamfer (no ground truth for the video-only sample).
+
+## Price sources (for the cost tables)
+
+Prices are dealer or store listings read in late 2026, converted to BDT at 1 USD = 120 BDT.
+
+| Item | USD | Where |
+|---|---|---|
+| Mavic 3 Enterprise | 3,570 (discontinued, dealer stock 4,599) | flightbrief.news |
+| M3E RTK kit | 5,227 | aerocartwright.com cost table |
+| M3E all-in (with software) | 5,806 to 8,505 | aerocartwright.com |
+| Matrice 350 RTK combo | 11,129 to 14,814 | surveyors.io, globaldronehq.com |
+| Zenmuse L2 | 12,430 to 14,500 | rockrobotic.com, globaldronehq.com |
+| M350 + L2 (two dealers) | 23,559 | surveyors.io |
+| M350 + L2 + D-RTK 3 all-in | 37,609 to 40,843 | aerocartwright.com |
+| Matrice 4E | 5,189 | globaldronehq.com |
+| Mini 4 Pro | 759 | dronegearhq.com |
+| Air 3S | 1,099 | dronegearhq.com |
+| EVO Max 4T | 8,000 | dronegearhq.com |
+| WingtraOne Gen II | 19,900 to 21,194 | e38surveysolutions.com, mysurveyingdirect.com |
+| DJI Terra Standard | 1,850/yr, 5,280 perpetual | store.dji.com (via skyplanr.com) |
+| DJI Terra Flagship | 3,700/yr, 10,580 perpetual | store.dji.com (via skyplanr.com) |
+| DJI Terra Standard (dealer) | 1,680/yr | dronemapping.ai |
+| Pix4Dmatic Analyst | 2,290/yr | pix4d pricing (via dronebundle.com) |
+| Agisoft Metashape Pro / Standard | 3,499 / 179 one-time | agisoft.com online store |
+| DroneDeploy | 4,188/yr | goodlisticle.com / surveyors.io |
+| WebODM | 0 (self-hosted) | goodlisticle.com |
+
+## Still open (not verified)
+- [16] Deja View, [22] AquaFlow, [23] GeoVerse, [26] VI3, [27] ConsCa, [32] to [38] human
+  reconstruction family: identities and abstracts verified; quantitative values not read (n/r in
+  paper tables).
+- [41] weighted traversability graph, [43] HCOA*, [44] SE(2) navmesh: values as reported in their
+  abstracts only.
+- [48] to [50] end-to-end pipelines: existence verified, numeric results not read.

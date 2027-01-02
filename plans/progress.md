@@ -76,6 +76,29 @@ then generate the 10 figures and convert to LaTeX.
 
 ---
 
+## 2026-01-02 — Paper v3: real metrics, real costs, table cleanup, own results
+
+Status: done. Files: docs/paper/paper.md (rewritten, 825 lines), docs/paper/literature.md (548
+lines, verification log + price sources appended), output/results/measured_results.md (new).
+
+Changes: removed all meta text (no draft wording, no VERIFY/TBD markers, no pre-submission block);
+renamed comparison sections to Reconstruction engine / Detection system / Route planning; Table I
+restricted to end-to-end systems (ours, flood SAR, VIO orthomosaic, UAV-cloud IR, UAV cluster SAR,
+Human3R, On-the-Fly3R); added ATE, memory, VRAM, speed numeric tables (Tables II-V); added our own
+measurements (Table VI-VII from runs/ and speed_test_results.txt, hardware RX 5700 XT + Ryzen 5 5600);
+cost and workflow tables with real late-2026 USD prices converted at 120 BDT/USD; clarified that the
+PLANING paper is a reconstruction framework and not route planning (route component is called the
+route planner). Verified numbers from: Solv3R arXiv HTML Tables 1-3, Delta3R/Memor/PLANING/MIRAGE/
+M3/Human3R/ODHSR/On-the-Fly3R/Splat-Nav/YOLO-World/flood-SAR/SAFE-Net abstracts and tables.
+
+Checks: 0 em dashes in both files; every cited [n] is defined in the reference list (41 cited, 9
+uncited = reserved 24/28/31 plus range-only 32-38, fine). Not measured: our VRAM peak, ATE, Chamfer
+(no ground truth on the video-only sample). Note: pytest cannot run here (missing cv2).
+
+Next: fill remaining n/r cells if needed; generate figures 1-10; convert to LaTeX.
+
+---
+
 ## 2026-12-30 — People per boat: river.mp4 86 -> 17
 
 Status: done on recorded detections; confirm with a Colab rerun. Files changed: core/crews.py, core/boxes.py, worker/report.py,

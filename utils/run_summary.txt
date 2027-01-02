@@ -1,0 +1,98 @@
+== run_20261227_172709
+   Ending: **failed: cloud node error 500 on /frames: Internal Server Error (paste the Kaggle tunnel URL + Bearer token into the app (Settings → Cloud, manual input 1))**. Units: **relative**.
+   | frames_read | 8 |
+   | keyframes | 8 |
+   | keyframes_blurry | 0 |
+   | keyframes_dropped | 0 |
+   | windows_done | 0 |
+   | windows_rejected | 0 |
+   | detections | 15 |
+   | detections_unplaced | 0 |
+== run_20261227_173721
+   Ending: **failed: recon server failed to start: RunnerError: Solv3R is not installed in this environment: No module named 'torch' (run 1_SETUP.bat)**. Units: **relative**.
+   | frames_read | 0 |
+   | keyframes | 0 |
+   | keyframes_blurry | 0 |
+   | keyframes_dropped | 0 |
+   | windows_done | 0 |
+   | windows_rejected | 0 |
+   | detections | 0 |
+   | detections_unplaced | 0 |
+== run_20261227_180125
+   Ending: **stopped**. Units: **relative**.
+   | frames_read | 1 |
+   | keyframes | 1 |
+   | keyframes_blurry | 0 |
+   | keyframes_dropped | 0 |
+   | windows_done | 0 |
+   | windows_rejected | 0 |
+   | detections | 1 |
+   | detections_unplaced | 0 |
+== run_20261227_180219
+   Ending: **finished**. Units: **relative**.
+   | frames_read | 38 |
+   | keyframes | 38 |
+   | keyframes_blurry | 0 |
+   | keyframes_dropped | 0 |
+   | windows_done | 6 |
+   | windows_rejected | 0 |
+   | detections | 55 |
+   | detections_unplaced | 0 |
+   | windows | 6 |
+   | Deja View ms mean / p95 | 1946 / 4796 |
+== run_20261227_184312
+   Ending: **failed: cannot open stream: https://www.youtube.com/watch?v=mKCieTImjvU**. Units: **relative**.
+   | frames_read | 0 |
+   | keyframes | 0 |
+   | keyframes_blurry | 0 |
+   | keyframes_dropped | 0 |
+   | windows_done | 0 |
+   | windows_rejected | 0 |
+   | detections | 0 |
+   | detections_unplaced | 0 |
+== run_20261227_184535
+   Ending: **stopped**. Units: **relative**.
+   | frames_read | 32 |
+   | keyframes | 32 |
+   | keyframes_blurry | 0 |
+   | keyframes_dropped | 0 |
+   | windows_done | 0 |
+   | windows_rejected | 0 |
+   | detections | 46 |
+   | detections_unplaced | 0 |
+== run_20261227_191031
+   Ending: **stopped**. Units: **relative**.
+   | frames_read | 38 |
+   | keyframes | 38 |
+   | keyframes_blurry | 0 |
+   | keyframes_dropped | 0 |
+   | windows_done | 3 |
+   | windows_rejected | 0 |
+   | detections | 55 |
+   | detections_unplaced | 0 |
+   | windows | 3 |
+   | Deja View ms mean / p95 | 2531 / 4700 |
+== run_20261227_194342
+   Ending: **stopped**. Units: **relative**.
+   | frames_read | 38 |
+   | keyframes | 38 |
+   | keyframes_blurry | 0 |
+   | keyframes_dropped | 0 |
+   | windows_done | 4 |
+   | windows_rejected | 0 |
+   | detections | 55 |
+   | detections_unplaced | 0 |
+   | windows | 4 |
+   | Deja View ms mean / p95 | 1234 / 1512 |
+== run_20261227_211605
+   Ending: **stopped**. Units: **relative**.
+   | frames_read | 38 |
+   | keyframes | 38 |
+   | keyframes_blurry | 0 |
+   | keyframes_dropped | 0 |
+   | windows_done | 4 |
+   | windows_rejected | 0 |
+   | detections | 55 |
+   | detections_unplaced | 0 |
+   | windows | 4 |
+   | Deja View ms mean / p95 | 2675 / 5337 |
